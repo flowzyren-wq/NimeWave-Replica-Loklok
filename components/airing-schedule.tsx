@@ -34,7 +34,7 @@ export function AiringSchedule({ nextAiringEpisode, totalEpisodes }: AiringSched
     <View style={styles.cardContainer}>
       <View style={styles.leftContent}>
         <View style={styles.iconCircle}>
-          <AppIcon name="calendar" size={16} color="#6C5CE7" />
+          <AppIcon name="calendar" size={16} color="#F61E4D" />
         </View>
         <View style={styles.metaCol}>
           <View style={styles.badgeRow}>
@@ -53,7 +53,7 @@ export function AiringSchedule({ nextAiringEpisode, totalEpisodes }: AiringSched
       </View>
 
       <View style={styles.countdownBadge}>
-        <AppIcon name="clock-outline" size={13} color="#6C5CE7" />
+        <AppIcon name="clock-outline" size={13} color="#F61E4D" />
         <Text style={styles.countdownText}>
           {countdown ? `Rilis dalam ${countdown}` : "Tayang Sekarang"}
         </Text>
@@ -91,9 +91,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -138,9 +138,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(108, 92, 231, 0.1)",
+    backgroundColor: "rgba(246, 30, 77, 0.1)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 20,
@@ -148,6 +148,6 @@ const styles = StyleSheet.create({
   countdownText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 });

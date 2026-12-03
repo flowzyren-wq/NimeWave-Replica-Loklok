@@ -59,10 +59,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   disabled: { opacity: 0.5 },
-  primaryText: { color: "#0B0C10", fontSize: 11, fontFamily: "Nunito-Black" },
+  primaryText: { color: "#0A0B0F", fontSize: 11, fontFamily: "Nunito-Black" },
   skip: {
     minHeight: 34,
     paddingHorizontal: 16,

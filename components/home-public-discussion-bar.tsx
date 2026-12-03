@@ -87,7 +87,7 @@ export function HomePublicDiscussionBar() {
       >
         {/* Sisi Kiri: Ikon Chat Bubble & Label "Public Diskusi" */}
         <View style={styles.leftCol}>
-          <AppIcon name="chat" size={17} color="#6C5CE7" />
+          <AppIcon name="chat" size={17} color="#F61E4D" />
           <Text style={styles.titleText}>Public Diskusi</Text>
         </View>
 

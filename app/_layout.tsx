@@ -22,7 +22,7 @@ import { MaintenanceGate } from "@/components/maintenance-gate";
 import { BroadcastNotificationListener } from "@/components/broadcast-notification-listener";
 import { AppIcon } from "@/components/app-icon";
 
-const APP_BG_COLOR = "#0B0C10";
+const APP_BG_COLOR = "#0A0B0F";
 
 /** Must render inside AppProviders — calls useQueryClient. */
 function StartupPrefetcher() {
@@ -138,7 +138,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
         padding: 24,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#0B0C10",
+        backgroundColor: "#0A0B0F",
       }}
     >
       <StatusBar style="light" />

@@ -1,22 +1,22 @@
 /**
- * Centralized Design System for NimeWave Replica Loklok.
- * Deep neutral cinema dark surfaces paired with refined indigo-violet accents
- * for high contrast, clear hierarchy, and zero harsh neon glare.
+ * Centralized Design System for NimeWave (Cinema Streaming Edition).
+ * Deep obsidian surfaces paired with NimeWave's signature crimson accent
+ * for clean hierarchy, cinema-grade contrast, and consistent brand identity.
  */
 export const LOKLOK = {
   // Core surfaces (distinct depth levels)
-  bg: "#0B0C10",
-  bgElevated: "#11131A",
-  surface: "#151822",
-  surfaceSoft: "#1B1F2B",
-  surfaceInteractive: "#222736",
-  tabBarBg: "rgba(13, 15, 21, 0.96)",
+  bg: "#0A0B0F",
+  bgElevated: "#101219",
+  surface: "#131620",
+  surfaceSoft: "#1B1F2D",
+  surfaceInteractive: "#242938",
+  tabBarBg: "rgba(11, 12, 17, 0.96)",
 
-  // Brand & interactive accents (Loklok violet-indigo + cinema gold rating)
-  accent: "#6C5CE7",
-  accentBright: "#7E70F0",
-  accentSoft: "rgba(108, 92, 231, 0.16)",
-  accentBorder: "rgba(108, 92, 231, 0.42)",
+  // Brand & interactive accents (NimeWave Crimson-Rose)
+  accent: "#F61E4D",
+  accentBright: "#FF4D73",
+  accentSoft: "rgba(246, 30, 77, 0.15)",
+  accentBorder: "rgba(246, 30, 77, 0.42)",
   ratingGold: "#F59E0B",
   liveGreen: "#10B981",
   danger: "#EF4444",

@@ -393,7 +393,7 @@ export default function PrivateChatRoomScreen() {
       >
         {loading ? (
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color="#6C5CE7" />
+            <ActivityIndicator size="large" color="#F61E4D" />
           </View>
         ) : messages.length === 0 ? (
           /* EMPTY STATE (PERSIS SCREENSHOT 1) */
@@ -620,13 +620,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   bubbleMine: {
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderBottomRightRadius: 4,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
   },
   bubbleOther: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderBottomLeftRadius: 4,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   },
   inputWrap: {
     flex: 1,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 24,
     paddingHorizontal: 16,
     paddingVertical: Platform.OS === "ios" ? 10 : 6,
@@ -679,14 +679,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sendBtnActive: {
-    backgroundColor: "#6C5CE7",
-    shadowColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
+    shadowColor: "#F61E4D",
     shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
   },
   sendBtnInactive: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
   },

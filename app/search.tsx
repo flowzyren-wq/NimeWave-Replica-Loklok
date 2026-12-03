@@ -41,6 +41,7 @@ import { DotLabel, nothing } from "@/components/nothing-ui";
 import { NativeScreen } from "@/components/screen";
 import { SearchFilterSheet } from "@/components/search-filter-sheet";
 import {
+  fetchHomeFilmCatalog,
   searchUnifiedFilms,
   type FilmPost,
 } from "@/lib/nimewave-providers";
@@ -228,12 +229,22 @@ export default function SearchScreen() {
     queryFn: () =>
       getAnimePage({
         sort: ["TRENDING_DESC", "POPULARITY_DESC"],
-        perPage: 8,
+        perPage: 10,
         isAdult: isAdultParam,
       }).then((res) => res.media),
     enabled: isIdle,
     staleTime: 10 * 60_000,
   });
+
+  const trendingFilms = useQuery({
+    queryKey: ["search-idle-films"],
+    queryFn: ({ signal }) => fetchHomeFilmCatalog(signal),
+    enabled: isIdle,
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+
+  const canGoBack = router.canGoBack();
 
   const media = useMemo(() => {
     const seen = new Set<number>();
@@ -511,27 +522,23 @@ export default function SearchScreen() {
     <NativeScreen scroll={false} style={styles.fill}>
       {/* ── Top Header Bar ── */}
       <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Kembali"
-          onPress={() => {
-            if (router.canGoBack()) {
-              router.back();
-            } else {
-              router.replace("/" as never);
-            }
-          }}
-          style={({ pressed }) => [styles.backBtn, pressed && styles.btnPressed]}
-        >
-          <AppIcon name="arrow-left" size={20} color="#FFFFFF" />
-        </Pressable>
+        {canGoBack ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Kembali"
+            onPress={() => router.back()}
+            style={({ pressed }) => [styles.backBtn, pressed && styles.btnPressed]}
+          >
+            <AppIcon name="arrow-left" size={20} color="#FFFFFF" />
+          </Pressable>
+        ) : null}
 
         <View style={styles.searchInputWrap}>
-          <AppIcon name="magnify" size={18} color="#6C5CE7" />
+          <AppIcon name="magnify" size={18} color="#F61E4D" />
           <TextInput
             accessibilityRole="search"
             accessibilityLabel="Cari anime atau film"
-            autoFocus={!isCategoryMode}
+            autoFocus={canGoBack && !isCategoryMode}
             value={input}
             onChangeText={setInput}
             onSubmitEditing={() => setQuery(normalizedInput)}
@@ -577,7 +584,7 @@ export default function SearchScreen() {
           <AppIcon
             name="tune-variant"
             size={18}
-            color={activeFilterCount ? "#6C5CE7" : "#94A3B8"}
+            color={activeFilterCount ? "#F61E4D" : "#94A3B8"}
           />
           {activeFilterCount ? (
             <View style={styles.filterBadge}>
@@ -631,7 +638,7 @@ export default function SearchScreen() {
                   onPress={clearAllRecent}
                   style={styles.clearAllBtn}
                 >
-                  <AppIcon name="trash-can-outline" size={13} color="#6C5CE7" />
+                  <AppIcon name="trash-can-outline" size={13} color="#F61E4D" />
                   <Text style={styles.clearAllText}>Hapus Semua</Text>
                 </Pressable>
               </View>
@@ -763,6 +770,56 @@ export default function SearchScreen() {
               </ScrollView>
             </View>
           ) : null}
+
+          {/* 4. Film & Series Discovery Section */}
+          {trendingFilms.data?.posts?.length ? (
+            <View style={styles.sectionBlock}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={styles.sectionTitle}>{"Film & Series Populer"}</Text>
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.trendingRailContent}
+              >
+                {trendingFilms.data.posts.slice(0, 12).map((film, idx) => (
+                  <Pressable
+                    key={`${film.provider}-${film.link}-${idx}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={film.title}
+                    onPress={() => openFilm(film)}
+                    style={({ pressed }) => [
+                      styles.trendingCard,
+                      pressed && styles.btnPressed,
+                    ]}
+                  >
+                    <View style={styles.trendingPoster}>
+                      {film.image ? (
+                        <Image
+                          source={{ uri: film.image }}
+                          style={StyleSheet.absoluteFillObject}
+                          contentFit="cover"
+                          transition={150}
+                          cachePolicy="memory-disk"
+                        />
+                      ) : null}
+                      <View style={styles.trendingScoreBadge}>
+                        <Text style={styles.trendingScoreText}>HD</Text>
+                      </View>
+                    </View>
+                    <Text numberOfLines={2} style={styles.trendingCardTitle}>
+                      {film.title}
+                    </Text>
+                    <Text style={styles.trendingCardMeta} numberOfLines={1}>
+                      {"Film & Series"}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+          <View style={{ height: 70 }} />
         </ScrollView>
       ) : waitingForInput ||
         (unifiedItems.length === 0 &&
@@ -854,8 +911,8 @@ export default function SearchScreen() {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                tintColor="#6C5CE7"
-                colors={["#6C5CE7"]}
+                tintColor="#F61E4D"
+                colors={["#F61E4D"]}
               />
             }
             onEndReached={includeAnime ? loadMore : undefined}
@@ -884,7 +941,7 @@ export default function SearchScreen() {
                       <Text style={styles.activeCategoryText} numberOfLines={1}>
                         {categoryLabel.toUpperCase()}
                       </Text>
-                      <AppIcon name="close" size={12} color="#6C5CE7" />
+                      <AppIcon name="close" size={12} color="#F61E4D" />
                     </Pressable>
                   ) : null}
                 </View>
@@ -1013,7 +1070,7 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   header: {
     minHeight: 64,
@@ -1023,7 +1080,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 255, 255, 0.06)",
   },
@@ -1068,12 +1125,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.16)",
+    backgroundColor: "rgba(246, 30, 77, 0.16)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.38)",
+    borderColor: "rgba(246, 30, 77, 0.38)",
   },
   activeCategoryText: {
-    color: "#7E70F0",
+    color: "#FF4D73",
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 0.3,
@@ -1090,8 +1147,8 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   filterBtnActive: {
-    backgroundColor: "rgba(108, 92, 231, 0.16)",
-    borderColor: "rgba(108, 92, 231, 0.42)",
+    backgroundColor: "rgba(246, 30, 77, 0.16)",
+    borderColor: "rgba(246, 30, 77, 0.42)",
   },
   filterBadge: {
     position: "absolute",
@@ -1101,7 +1158,7 @@ const styles = StyleSheet.create({
     height: 16,
     paddingHorizontal: 4,
     borderRadius: 8,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1144,7 +1201,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   clearAllText: {
-    color: "#7E70F0",
+    color: "#FF4D73",
     fontSize: 12,
     fontFamily: "Nunito-Bold",
   },
@@ -1202,8 +1259,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.08)",
   },
   genrePillPressed: {
-    backgroundColor: "rgba(108, 92, 231, 0.16)",
-    borderColor: "rgba(108, 92, 231, 0.42)",
+    backgroundColor: "rgba(246, 30, 77, 0.16)",
+    borderColor: "rgba(246, 30, 77, 0.42)",
     transform: [{ scale: 0.98 }],
   },
   genrePillText: {
@@ -1226,7 +1283,7 @@ const styles = StyleSheet.create({
     height: 156,
     borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     position: "relative",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
@@ -1268,7 +1325,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     gap: 20,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 255, 255, 0.06)",
   },
@@ -1294,11 +1351,11 @@ const styles = StyleSheet.create({
     right: 2,
     height: 3,
     borderRadius: 2,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   resultsWrap: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   resultsList: {
     paddingHorizontal: 16,
@@ -1319,7 +1376,7 @@ const styles = StyleSheet.create({
     fontFamily: "Nunito-SemiBold",
   },
   summaryCount: {
-    color: "#7E70F0",
+    color: "#FF4D73",
     fontFamily: "Nunito-ExtraBold",
   },
   featuredGrid: {
@@ -1335,7 +1392,7 @@ const styles = StyleSheet.create({
     aspectRatio: 0.72,
     borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
   },
@@ -1346,7 +1403,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.92)",
+    backgroundColor: "rgba(246, 30, 77, 0.92)",
   },
   featuredTypeBadgeFilm: {
     backgroundColor: "rgba(21, 24, 34, 0.90)",
@@ -1368,7 +1425,7 @@ const styles = StyleSheet.create({
   seeAllBtn: {
     minHeight: 42,
     borderRadius: 21,
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
@@ -1401,7 +1458,7 @@ const styles = StyleSheet.create({
     height: 108,
     borderRadius: 10,
     overflow: "hidden",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
   },
@@ -1425,9 +1482,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     minHeight: 34,
     borderRadius: 17,
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.50)",
+    borderColor: "rgba(246, 30, 77, 0.50)",
     alignItems: "center",
     justifyContent: "center",
   },

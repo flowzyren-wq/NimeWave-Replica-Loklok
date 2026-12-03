@@ -623,7 +623,7 @@ export default function AvatarDecorationsScreen() {
 
                 <View style={styles.coSummaryRow}>
                   <Text style={styles.coSummaryLabel}>Harga Border ({checkoutBorder.rarity}):</Text>
-                  <Text style={[styles.coSummaryValue, { color: "#6C5CE7" }]}>
+                  <Text style={[styles.coSummaryValue, { color: "#F61E4D" }]}>
                     - {price.toLocaleString()}
                   </Text>
                 </View>
@@ -639,7 +639,7 @@ export default function AvatarDecorationsScreen() {
                     <Text
                       style={[
                         styles.coSummaryTotalValue,
-                        !hasEnough && { color: "#6C5CE7" },
+                        !hasEnough && { color: "#F61E4D" },
                       ]}
                     >
                       {hasEnough
@@ -653,7 +653,7 @@ export default function AvatarDecorationsScreen() {
               {/* 5. Error banner jika ada error */}
               {checkoutError && (
                 <View style={styles.coErrorBanner}>
-                  <AppIcon name="alert-circle" size={16} color="#6C5CE7" />
+                  <AppIcon name="alert-circle" size={16} color="#F61E4D" />
                   <Text style={styles.coErrorText}>{checkoutError}</Text>
                 </View>
               )}
@@ -742,7 +742,7 @@ export default function AvatarDecorationsScreen() {
         {/* Loading Spinner & Status */}
         <View style={styles.loadingContainer}>
           <View style={styles.loadingGlowBox}>
-            <ActivityIndicator size="large" color="#6C5CE7" />
+            <ActivityIndicator size="large" color="#F61E4D" />
           </View>
           <Text style={styles.loadingTitle}>Memuat Katalog Border...</Text>
           <Text style={styles.loadingSubtitle}>
@@ -804,7 +804,7 @@ export default function AvatarDecorationsScreen() {
               </Text>
             </View>
             <View style={styles.crystalPlusPill}>
-              <AppIcon name="plus" size={12} color="#6C5CE7" />
+              <AppIcon name="plus" size={12} color="#F61E4D" />
             </View>
           </Pressable>
         </View>
@@ -1107,7 +1107,7 @@ export default function AvatarDecorationsScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   btnPressed: {
     opacity: 0.82,
@@ -1228,7 +1228,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "rgba(108, 92, 231, 0.14)",
+    backgroundColor: "rgba(246, 30, 77, 0.14)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1302,8 +1302,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   chipBtnActive: {
-    backgroundColor: "rgba(108, 92, 231, 0.14)",
-    borderColor: "#6C5CE7",
+    backgroundColor: "rgba(246, 30, 77, 0.14)",
+    borderColor: "#F61E4D",
   },
   chipBtnInactive: {
     backgroundColor: "#18181D",
@@ -1314,7 +1314,7 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
   },
   chipTextActive: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   chipTextInactive: {
     color: "#94A3B8",
@@ -1577,9 +1577,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(16, 185, 129, 0.4)",
   },
   actionBtnUnequipped: {
-    backgroundColor: "rgba(108, 92, 231, 0.14)",
+    backgroundColor: "rgba(246, 30, 77, 0.14)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.4)",
+    borderColor: "rgba(246, 30, 77, 0.4)",
   },
   actionTextEquipped: {
     fontFamily: "Nunito-Bold",
@@ -1589,7 +1589,7 @@ const styles = StyleSheet.create({
   actionTextUnequipped: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // Empty state
@@ -1662,8 +1662,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -1674,7 +1674,7 @@ const styles = StyleSheet.create({
   coPriceText: {
     fontFamily: "Nunito-Black",
     fontSize: 12.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   coInstantBanner: {
     flexDirection: "row",
@@ -1729,11 +1729,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
   },
   coMethodName: {
     fontFamily: "Nunito-Bold",
@@ -1802,7 +1802,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Nunito-SemiBold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   coWarningBanner: {
     flexDirection: "row",
@@ -1941,7 +1941,7 @@ const styles = StyleSheet.create({
   successBalanceValue: {
     fontFamily: "Nunito-Bold",
     fontSize: 13.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   successActionCol: {
     width: "100%",
@@ -1988,7 +1988,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,

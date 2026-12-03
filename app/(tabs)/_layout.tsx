@@ -15,15 +15,15 @@ import {
 
 const TAB_CONFIG: Record<string, { label: string; icon: string }> = {
   index: { label: "Beranda", icon: "home" },
+  catalog: { label: "Jelajah", icon: "compass-outline" },
   schedule: { label: "Jadwal", icon: "calendar" },
   library: { label: "Daftar Saya", icon: "bookmark-outline" },
-  history: { label: "Riwayat", icon: "history" },
   profile: { label: "Saya", icon: "account" },
 };
 
-const VISIBLE_TAB_ORDER = ["index", "schedule", "library", "history", "profile"] as const;
+const VISIBLE_TAB_ORDER = ["index", "catalog", "schedule", "library", "profile"] as const;
 
-function LoklokTabBar({ state, navigation }: BottomTabBarProps) {
+function CinemaTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const bottomPad = Platform.OS === "web" ? 8 : Math.max(insets.bottom, 8);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
@@ -134,17 +134,17 @@ function LoklokTabBar({ state, navigation }: BottomTabBarProps) {
 export default function TabLayout() {
   return (
     <Tabs
-      tabBar={(props) => <LoklokTabBar {...props} />}
+      tabBar={(props) => <CinemaTabBar {...props} />}
       screenOptions={{
         headerShown: false,
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Beranda" }} />
+      <Tabs.Screen name="catalog" options={{ title: "Jelajah" }} />
       <Tabs.Screen name="schedule" options={{ title: "Jadwal" }} />
       <Tabs.Screen name="library" options={{ title: "Daftar Saya" }} />
-      <Tabs.Screen name="history" options={{ title: "Riwayat" }} />
       <Tabs.Screen name="profile" options={{ title: "Saya" }} />
-      <Tabs.Screen name="catalog" options={{ href: null }} />
+      <Tabs.Screen name="history" options={{ href: null }} />
       <Tabs.Screen name="random" options={{ href: null }} />
     </Tabs>
   );

@@ -508,7 +508,7 @@ export default function PublicUserProfileScreen() {
     return (
       <SafeAreaView edges={["top"]} style={styles.container}>
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#6C5CE7" />
+          <ActivityIndicator size="large" color="#F61E4D" />
           <Text style={styles.loadingText}>Memuat data profil pengguna...</Text>
         </View>
       </SafeAreaView>
@@ -552,7 +552,7 @@ export default function PublicUserProfileScreen() {
       {toastMessage && (
         <View style={styles.toastContainer}>
           <View style={styles.toastBox}>
-            <AppIcon name="check-circle" size={16} color="#6C5CE7" />
+            <AppIcon name="check-circle" size={16} color="#F61E4D" />
             <Text style={styles.toastText}>{toastMessage}</Text>
           </View>
         </View>
@@ -870,7 +870,7 @@ export default function PublicUserProfileScreen() {
         {!isOwnProfile && targetUser.isPrivate ? (
           <View style={styles.lockedContainer}>
             <View style={styles.lockedIconCircle}>
-              <AppIcon name="lock" size={38} color="#6C5CE7" />
+              <AppIcon name="lock" size={38} color="#F61E4D" />
             </View>
             <Text style={styles.lockedTitle}>Akun Ini Bersifat Privat</Text>
             <Text style={styles.lockedSubtitle}>
@@ -1165,7 +1165,7 @@ export default function PublicUserProfileScreen() {
             {/* Sheet Header */}
             <View style={styles.replySheetHeader}>
               <View style={styles.replySheetTitleRow}>
-                <AppIcon name="chat" size={19} color="#6C5CE7" />
+                <AppIcon name="chat" size={19} color="#F61E4D" />
                 <Text style={styles.replySheetTitle}>Balasan Komentar</Text>
                 <View style={styles.replyCountBadge}>
                   <Text style={styles.replyCountBadgeText}>{repliesList.length}</Text>
@@ -1236,7 +1236,7 @@ export default function PublicUserProfileScreen() {
             >
               {loadingReplies ? (
                 <View style={styles.replyLoadingBox}>
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                   <Text style={styles.replyLoadingText}>Memuat balasan komunitas...</Text>
                 </View>
               ) : repliesList.length === 0 ? (
@@ -1359,7 +1359,7 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   backBtn: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 8,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -1368,7 +1368,7 @@ const styles = StyleSheet.create({
   backBtnText: {
     fontFamily: "Nunito-Bold",
     fontSize: 13,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── FLOATING TOAST NOTIFICATION ───
@@ -1389,7 +1389,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
@@ -1519,9 +1519,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
   },
   tierPillIcon: {
     width: 16,
@@ -1530,7 +1530,7 @@ const styles = StyleSheet.create({
   levelPillText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   roleTagPill: {
     flexDirection: "row",
@@ -1742,7 +1742,7 @@ const styles = StyleSheet.create({
     left: "18%",
     right: "18%",
     height: 3,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
 
   // ─── TAB CONTENT AREA ───
@@ -1830,7 +1830,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 48,
     borderRadius: 6,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1935,14 +1935,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
   },
   replyCountBadgeText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   replyCloseBtn: {
     width: 32,
@@ -1959,7 +1959,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: "rgba(255, 255, 255, 0.03)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.15)",
+    borderColor: "rgba(246, 30, 77, 0.15)",
     gap: 6,
   },
   replyPinnedHeader: {
@@ -1997,7 +1997,7 @@ const styles = StyleSheet.create({
   replyPinnedAnime: {
     fontFamily: "Nunito-SemiBold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     flex: 1,
   },
   replySectionDivider: {
@@ -2119,7 +2119,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2146,7 +2146,7 @@ const styles = StyleSheet.create({
   bookmarkImageWrap: {
     width: "100%",
     aspectRatio: 0.72,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
   },
   bookmarkImage: {
     width: "100%",
@@ -2177,7 +2177,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 44,
     borderRadius: 6,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
   },
   historyMeta: {
     flex: 1,
@@ -2236,9 +2236,9 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: "rgba(108, 92, 231, 0.1)",
+    backgroundColor: "rgba(246, 30, 77, 0.1)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,

@@ -63,7 +63,7 @@ function GoogleLogo({ size = 20 }: { size?: number }) {
 }
 
 // Rotating circular spinner ("bundaran berputar") for loading state
-function RotatingSpinner({ size = 22, color = "#0B0C10" }: { size?: number; color?: string }) {
+function RotatingSpinner({ size = 22, color = "#0A0B0F" }: { size?: number; color?: string }) {
   const spinAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -244,7 +244,7 @@ export function FirstRunOnboarding({ onComplete }: { onComplete: () => void }) {
   // 2. On app start, while auth is initially checking existing session:
   // keep screen covered in dark background so Home is NEVER shown prematurely
   if (auth.loading && !signingIn && !signingInTester && pageRef.current === 0) {
-    return <View style={[styles.overlay, { backgroundColor: "#0B0C10" }]} />;
+    return <View style={[styles.overlay, { backgroundColor: "#0A0B0F" }]} />;
   }
 
   return (
@@ -410,7 +410,7 @@ export function FirstRunOnboarding({ onComplete }: { onComplete: () => void }) {
                 accessibilityLabel="Lanjut dengan Google"
               >
                 {signingIn ? (
-                  <RotatingSpinner size={22} color="#0B0C10" />
+                  <RotatingSpinner size={22} color="#0A0B0F" />
                 ) : (
                   <GoogleLogo size={22} />
                 )}
@@ -437,9 +437,9 @@ export function FirstRunOnboarding({ onComplete }: { onComplete: () => void }) {
                 accessibilityLabel="Login Tester"
               >
                 {signingInTester ? (
-                  <RotatingSpinner size={18} color="#6C5CE7" />
+                  <RotatingSpinner size={18} color="#F61E4D" />
                 ) : (
-                  <AppIcon name="shield-account" size={19} color="#6C5CE7" />
+                  <AppIcon name="shield-account" size={19} color="#F61E4D" />
                 )}
                 <Text style={styles.testerButtonText}>Login Tester</Text>
               </Pressable>
@@ -467,7 +467,7 @@ export function FirstRunOnboarding({ onComplete }: { onComplete: () => void }) {
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     zIndex: 99999,
     ...(Platform.OS === "web"
       ? ({
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
 
   // ─── BOTTOM FROSTED GLASS SWIPE PROMPT ───
   swipeGlassPill: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.12)",
     borderRadius: 24,
@@ -574,9 +574,9 @@ const styles = StyleSheet.create({
   },
   disclaimerGlassBadge: {
     alignSelf: "flex-start",
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.35)",
+    borderColor: "rgba(246, 30, 77, 0.35)",
     paddingHorizontal: 14,
     paddingVertical: 5,
     borderRadius: 14,
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
   },
   disclaimerBadgeText: {
     fontFamily: "Nunito-Bold",
-    color: "#6C5CE7",
+    color: "#F61E4D",
     fontSize: 12,
     letterSpacing: 0.3,
   },
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   pointGlassCard: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
     borderRadius: 16,
@@ -627,10 +627,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     marginTop: 7,
     marginRight: 12,
-    shadowColor: "#6C5CE7",
+    shadowColor: "#F61E4D",
     shadowOpacity: 0.75,
     shadowRadius: 4,
   },
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
   },
   authErrorText: {
     fontFamily: "Nunito-Bold",
-    color: "#6C5CE7",
+    color: "#F61E4D",
     fontSize: 12,
     textAlign: "center",
     marginTop: 10,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   },
   googleButtonText: {
     fontFamily: "Nunito-ExtraBold",
-    color: "#0B0C10",
+    color: "#0A0B0F",
     fontSize: 15.5,
     letterSpacing: 0.2,
   },
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.14)",
     flexDirection: "row",
@@ -819,8 +819,8 @@ const styles = StyleSheet.create({
   },
   indicatorActive: {
     height: 26,
-    backgroundColor: "#6C5CE7",
-    shadowColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
+    shadowColor: "#F61E4D",
     shadowOpacity: 0.85,
     shadowRadius: 6,
   },

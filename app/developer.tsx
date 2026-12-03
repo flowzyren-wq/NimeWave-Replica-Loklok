@@ -193,7 +193,7 @@ export default function DeveloperScreen() {
       >
         {/* Hero */}
         <View style={styles.heroBadge}>
-          <AppIcon name="account-wrench" size={13} color="#6C5CE7" />
+          <AppIcon name="account-wrench" size={13} color="#F61E4D" />
           <Text style={styles.heroBadgeText}>TEAM NIMEWAVE</Text>
         </View>
         <Text style={styles.heroHeadline}>Pengembang NimeWave</Text>
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 6,
     paddingBottom: 14,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255,255,255,0.05)",
   },
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
 
   // ─── Card ───
   card: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 22,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.10)",

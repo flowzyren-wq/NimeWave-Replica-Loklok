@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   avatarCircle: {
     position: "absolute",
     overflow: "hidden",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1,
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   avatarFallback: {
     width: "100%",
     height: "100%",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.14)",
     borderRadius: 999,

@@ -238,7 +238,7 @@ export default function TokenExchangeScreen() {
             <View style={styles.tokenPill} accessibilityLabel={`Saldo Token ${tokenBalance}`}>
               <NimeWaveTokenIcon size={16} />
               {isLoadingInitial ? (
-                <ActivityIndicator size="small" color="#6C5CE7" style={{ transform: [{ scale: 0.72 }] }} />
+                <ActivityIndicator size="small" color="#F61E4D" style={{ transform: [{ scale: 0.72 }] }} />
               ) : (
                 <Text style={styles.tokenPillText}>{formatTokenAmount(tokenBalance)}</Text>
               )}
@@ -247,7 +247,7 @@ export default function TokenExchangeScreen() {
             <View style={styles.balancePill} accessibilityLabel={`Saldo Crystall ${crystalBalance}`}>
               <Image source={TOPUP_CRYSTAL} style={styles.balancePillIcon} contentFit="contain" />
               {isLoadingInitial ? (
-                <ActivityIndicator size="small" color="#6C5CE7" style={{ transform: [{ scale: 0.72 }] }} />
+                <ActivityIndicator size="small" color="#F61E4D" style={{ transform: [{ scale: 0.72 }] }} />
               ) : (
                 <Text style={styles.balancePillText}>{crystalBalance.toLocaleString("id-ID")}</Text>
               )}
@@ -275,7 +275,7 @@ export default function TokenExchangeScreen() {
               ]}
             >
               {activeStep > 1 ? (
-                <AppIcon name="check" size={12} color="#0B0C10" />
+                <AppIcon name="check" size={12} color="#0A0B0F" />
               ) : (
                 <Text
                   style={[
@@ -322,7 +322,7 @@ export default function TokenExchangeScreen() {
               ]}
             >
               {activeStep > 2 ? (
-                <AppIcon name="check" size={12} color="#0B0C10" />
+                <AppIcon name="check" size={12} color="#0A0B0F" />
               ) : (
                 <Text
                   style={[
@@ -417,7 +417,7 @@ export default function TokenExchangeScreen() {
                     }}
                     style={styles.historyShortcutBtn}
                   >
-                    <AppIcon name="history" size={13} color="#6C5CE7" />
+                    <AppIcon name="history" size={13} color="#F61E4D" />
                     <Text style={styles.historyShortcutText}>
                       Riwayat ({tokenHistory.length})
                     </Text>
@@ -457,7 +457,7 @@ export default function TokenExchangeScreen() {
               {isLoadingInitial ? (
                 <View style={styles.loadingContainerInitial}>
                   <View style={styles.loadingHeaderRow}>
-                    <ActivityIndicator size="small" color="#6C5CE7" />
+                    <ActivityIndicator size="small" color="#F61E4D" />
                     <Text style={styles.loadingTextInitial}>
                       Memuat Paket NimeWave Crystall &amp; saldo akun...
                     </Text>
@@ -570,7 +570,7 @@ export default function TokenExchangeScreen() {
                     <Text style={styles.exchangeSideLabel}>Token NimeWave</Text>
                   </View>
 
-                  <AppIcon name="arrow-right" size={22} color="#6C5CE7" />
+                  <AppIcon name="arrow-right" size={22} color="#F61E4D" />
 
                   <View style={styles.exchangeSideBox}>
                     <Image source={TOPUP_CRYSTAL} style={{ width: 28, height: 28 }} contentFit="contain" />
@@ -719,7 +719,7 @@ export default function TokenExchangeScreen() {
                       <AppIcon
                         name={copiedId ? "check" : "content-copy"}
                         size={13}
-                        color="#6C5CE7"
+                        color="#F61E4D"
                       />
                     </Pressable>
                   </View>
@@ -848,7 +848,7 @@ export default function TokenExchangeScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   safeContainer: {
     flex: 1,
@@ -896,7 +896,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.10)",
   },
@@ -912,7 +912,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.10)",
   },
@@ -951,7 +951,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepCircleActive: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   stepCircleDone: {
     backgroundColor: "#10B981",
@@ -974,7 +974,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   stepLabelActive: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   stepLabelInactive: {
     color: "#71717A",
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   stepLineActive: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   stepLineInactive: {
     backgroundColor: "rgba(255, 255, 255, 0.1)",
@@ -1055,14 +1055,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.18)",
+    backgroundColor: "rgba(246, 30, 77, 0.18)",
     borderWidth: 1,
     borderColor: "rgba(255, 83, 119, 0.42)",
   },
   heroBadgeText: {
     fontFamily: "Nunito-Black",
     fontSize: 9.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     letterSpacing: 0.6,
   },
   historyShortcutBtn: {
@@ -1072,7 +1072,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.10)",
   },
@@ -1144,8 +1144,8 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   packageCardSelected: {
-    borderColor: "#6C5CE7",
-    backgroundColor: "rgba(108, 92, 231, 0.14)",
+    borderColor: "#F61E4D",
+    backgroundColor: "rgba(246, 30, 77, 0.14)",
   },
   tagBadge: {
     position: "absolute",
@@ -1190,7 +1190,7 @@ const styles = StyleSheet.create({
   amountUnit: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   pricePill: {
     marginTop: 2,
@@ -1206,7 +1206,7 @@ const styles = StyleSheet.create({
   },
   pricePillReady: {
     backgroundColor: "rgba(255, 255, 255, 0.10)",
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
   },
   priceText: {
     fontFamily: "Nunito-ExtraBold",
@@ -1267,14 +1267,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: "rgba(108, 92, 231, 0.14)",
+    backgroundColor: "rgba(246, 30, 77, 0.14)",
     borderWidth: 1,
     borderColor: "rgba(255, 83, 119, 0.35)",
   },
   changePkgBtnText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   exchangePreviewRow: {
     flexDirection: "row",
@@ -1323,7 +1323,7 @@ const styles = StyleSheet.create({
   summaryValueHighlight: {
     fontFamily: "Nunito-Black",
     fontSize: 13,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   summaryValueSuccess: {
     fontFamily: "Nunito-Black",
@@ -1353,7 +1353,7 @@ const styles = StyleSheet.create({
   summaryTotalValue: {
     fontFamily: "Nunito-Black",
     fontSize: 15,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   insufficientBox: {
     flexDirection: "row",
@@ -1378,9 +1378,9 @@ const styles = StyleSheet.create({
   confirmActionBtn: {
     height: 50,
     borderRadius: 14,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderWidth: 1,
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1463,7 +1463,7 @@ const styles = StyleSheet.create({
   statusDetailValueBold: {
     fontFamily: "Nunito-Black",
     fontSize: 12.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   copyInlineBtn: {
     flexDirection: "row",
@@ -1481,7 +1481,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 420,
     maxHeight: "80%",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 18,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.12)",
@@ -1546,7 +1546,7 @@ const styles = StyleSheet.create({
     color: "#10B981",
   },
   historyDeltaExchange: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   historyItemPkg: {
     fontFamily: "Nunito-Bold",

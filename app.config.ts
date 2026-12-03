@@ -1,9 +1,9 @@
 import type { ExpoConfig } from "expo/config";
 
 const env = {
-  appName: "NimeWave Loklok",
-  appSlug: "nimewave-loklok",
-  scheme: "nimewave-loklok",
+  appName: "NimeWave",
+  appSlug: "nimewave",
+  scheme: "nimewave",
   iosBundleId: "tech.nimewave.app",
   androidPackage: "com.nimewave.app",
   easProjectId: "e96fc02e-d968-4f13-a688-0d553d855df7",
@@ -28,7 +28,7 @@ const config: ExpoConfig = {
   },
   android: {
     versionCode: 6,
-    adaptiveIcon: { backgroundColor: "#6C5CE7", foregroundImage: "./assets/images/android-icon-foreground.png", monochromeImage: "./assets/images/android-icon-monochrome.png" },
+    adaptiveIcon: { backgroundColor: "#F61E4D", foregroundImage: "./assets/images/android-icon-foreground.png", monochromeImage: "./assets/images/android-icon-monochrome.png" },
     edgeToEdgeEnabled: true,
     softwareKeyboardLayoutMode: "resize",
     predictiveBackGestureEnabled: false,
@@ -49,8 +49,8 @@ const config: ExpoConfig = {
     ["react-native-video", { enableAndroidPictureInPicture: true }],
     ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
     ["expo-secure-store", { configureAndroidBackup: false }],
-    ["expo-notifications", { icon: "./assets/images/logo-app.png", color: "#6C5CE7" }],
-    ["expo-splash-screen", { image: "./assets/images/logo-app.png", imageWidth: 200, resizeMode: "contain", backgroundColor: "#0B0C10", dark: { backgroundColor: "#0B0C10" } }],
+    ["expo-notifications", { icon: "./assets/images/logo-app.png", color: "#F61E4D" }],
+    ["expo-splash-screen", { image: "./assets/images/logo-app.png", imageWidth: 200, resizeMode: "contain", backgroundColor: "#0A0B0F", dark: { backgroundColor: "#0A0B0F" } }],
     ["expo-build-properties", {
       android: {
         buildArchs: ["armeabi-v7a", "arm64-v8a", "x86_64"],

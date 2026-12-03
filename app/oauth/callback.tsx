@@ -225,5 +225,5 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 20, backgroundColor: "#090909" },
   message: { color: "#F6F6F2", fontSize: 16, lineHeight: 24, textAlign: "center" },
   processingMessage: { marginTop: 16 },
-  errorTitle: { marginBottom: 8, color: "#6C5CE7", fontSize: 20, fontWeight: "700", lineHeight: 28, textAlign: "center" },
+  errorTitle: { marginBottom: 8, color: "#F61E4D", fontSize: 20, fontWeight: "700", lineHeight: 28, textAlign: "center" },
 });

@@ -255,7 +255,7 @@ export default function DownloadsScreen() {
           <Text style={styles.screenTitle}>Unduhan</Text>
         </View>
         <View style={styles.headerBrandBadge}>
-          <AppIcon name="download" size={18} color="#6C5CE7" />
+          <AppIcon name="download" size={18} color="#F61E4D" />
         </View>
       </View>
 
@@ -398,7 +398,7 @@ export default function DownloadsScreen() {
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   headerWrap: {
     gap: 16,
@@ -447,9 +447,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "rgba(108, 92, 231, 0.1)",
+    backgroundColor: "rgba(246, 30, 77, 0.1)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -691,10 +691,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 4,
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
   },
   qualityBadgeText: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
     fontSize: 9.5,
     fontFamily: "Nunito-Black",
     letterSpacing: 0.3,

@@ -7,7 +7,7 @@ const EMPTY_ILLUSTRATION = require("@/assets/images/empty-state.png");
 export function LoadingState({ label = "Memuat data anime..." }: { label?: string }) {
   return (
     <View style={styles.loadingContainer}>
-      <ActivityIndicator color="#6C5CE7" size="large" />
+      <ActivityIndicator color="#F61E4D" size="large" />
       {label ? <Text style={styles.loadingText}>{label}</Text> : null}
     </View>
   );
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     letterSpacing: 0.5,
   },
   btnDisabled: {

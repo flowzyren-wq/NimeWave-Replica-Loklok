@@ -657,6 +657,17 @@ export function LibraryView({
           </View>
           <View style={styles.topHeaderActions}>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Unduhan Offline"
+              onPress={() => {
+                hapticLight();
+                router.push("/downloads" as never);
+              }}
+              style={({ pressed }) => [styles.headerIconBtn, pressed && styles.btnPressed]}
+            >
+              <AppIcon name="download-outline" size={21} color="#FFFFFF" />
+            </Pressable>
+            <Pressable
               onPress={() => {
                 hapticLight();
                 router.push("/search" as never);
@@ -936,7 +947,7 @@ export function LibraryView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   btnPressed: {
     opacity: 0.82,
@@ -1290,7 +1301,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 96,
     borderRadius: 6,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
@@ -1412,7 +1423,7 @@ const styles = StyleSheet.create({
     aspectRatio: 2 / 3,
     borderRadius: 6,
     overflow: "hidden",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     alignItems: "center",

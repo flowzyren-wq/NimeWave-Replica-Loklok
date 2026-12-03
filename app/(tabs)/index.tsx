@@ -34,14 +34,10 @@ import { useNotifications } from "@/hooks/use-notifications";
 import { useAnirakuAuth } from "@/providers/auth-provider";
 import { useExp } from "@/providers/exp-toast-provider";
 import { EXP_RULES, getLevelProgressInfo } from "@/lib/user-level";
-import { getDefaultUserAvatarColor, resolveUserAvatarUrl } from "@/lib/aniraku-avatars";
-import { BorderAvatar } from "@/components/border-avatar";
-import { getEquippedBorderId, subscribeEquippedBorder } from "@/lib/avatar-borders";
 import { HomeTopLeaderboard } from "@/components/home-top-leaderboard";
 import { HomePublicDiscussionBar } from "@/components/home-public-discussion-bar";
 import { NimeWaveTokenIcon } from "@/components/token-icon";
-import { TierEmblem } from "@/components/tier-emblem";
-import { LevelProgressModal, getTierForLevel } from "@/components/level-progress-modal";
+import { LevelProgressModal } from "@/components/level-progress-modal";
 import { getTokenBalance, subscribeBalanceUpdates } from "@/lib/token-service";
 import { getCrystalBalance } from "@/lib/topup-service";
 
@@ -64,6 +60,19 @@ export const SERIES_GENRES = [
   { id: "Horror", label: "Horror" },
 ] as const;
 
+const QUICK_GENRE_CHIPS = [
+  "Action",
+  "Romance",
+  "Fantasy",
+  "Comedy",
+  "Sci-Fi",
+  "Drama",
+  "Horror",
+  "Slice of Life",
+  "Mystery",
+  "Sports",
+] as const;
+
 type HomeCategoryTab = "all" | "anime" | "film" | "movie" | "schedule";
 
 const HOME_CATEGORY_TABS: Array<{ key: HomeCategoryTab; label: string }> = [
@@ -78,7 +87,9 @@ let memoryCachedHome: { trending: any[]; popular: any[]; upcoming: any[] } | nul
 
 export default function HomeScreen() {
   const { width: windowWidth } = useWindowDimensions();
+  const contentMaxWidth = Math.min(windowWidth, 640);
   const genreColWidth = Math.floor((Math.min(windowWidth, 600) - 32 - 24) / 4);
+  const gridCardWidth = Math.floor((contentMaxWidth - 32 - 20) / 3);
   const prefetch = usePrefetchAnime();
   const nsfw = useNsfwPreference();
   const auth = useAnirakuAuth();
@@ -105,19 +116,11 @@ export default function HomeScreen() {
   const unreadNotifCount = notifications.data?.filter((n) => !n.read).length || 0;
   const [notifSheetVisible, setNotifSheetVisible] = useState(false);
   const [tierModalVisible, setTierModalVisible] = useState(false);
-  const [equippedBorderId, setEquippedBorderId] = useState<string | null>(null);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const [activeCategory, setActiveCategory] = useState<HomeCategoryTab>("all");
   const [selectedGenre, setSelectedGenre] = useState<string>("Action");
   const [tokenBalance, setTokenBalance] = useState<number>(0);
   const [crystalBalance, setCrystalBalance] = useState<number>(0);
-
-  const syncEquippedBorder = useCallback(async () => {
-    try {
-      const bId = await getEquippedBorderId(auth.user?.id);
-      setEquippedBorderId(bId);
-    } catch {}
-  }, [auth.user?.id]);
 
   const syncTokenBalance = useCallback(async () => {
     try {
@@ -132,7 +135,6 @@ export default function HomeScreen() {
 
   useEffect(() => {
     void syncTokenBalance();
-    void syncEquippedBorder();
     const targetId = auth.user?.id?.trim() || "guest";
     const unsubBalances = subscribeBalanceUpdates((payload) => {
       if (payload.userId !== targetId) return;
@@ -143,22 +145,15 @@ export default function HomeScreen() {
         setCrystalBalance(payload.crystalBalance);
       }
     });
-    const unsubBorder = subscribeEquippedBorder((newBorderId, changedUserId) => {
-      if (!changedUserId || changedUserId === auth.user?.id || changedUserId === targetId) {
-        setEquippedBorderId(newBorderId);
-      }
-    });
     return () => {
       unsubBalances();
-      unsubBorder();
     };
-  }, [auth.user?.id, syncTokenBalance, syncEquippedBorder]);
+  }, [auth.user?.id, syncTokenBalance]);
 
   useFocusEffect(
     useCallback(() => {
       void syncTokenBalance();
-      void syncEquippedBorder();
-    }, [syncTokenBalance, syncEquippedBorder])
+    }, [syncTokenBalance])
   );
 
   const [cachedHome, setCachedHome] = useState<{ trending: any[]; popular: any[]; upcoming: any[] } | null>(memoryCachedHome);
@@ -264,16 +259,20 @@ export default function HomeScreen() {
       title: string;
       image: string;
       episode: number;
+      progressPct: number;
     }> = [];
     for (const row of watchHistory.displayRows ?? []) {
       const animeId = Number(row?.anime_id);
       if (!Number.isFinite(animeId) || animeId <= 0 || seen.has(animeId)) continue;
       seen.add(animeId);
+      const progress = Number(row?.progress) || 0;
+      const duration = Math.max(1, Number(row?.duration) || 1);
       list.push({
         animeId,
         title: String(row?.anime_title || `Anime #${animeId}`),
         image: String(row?.anime_image || ""),
         episode: Math.max(1, Number(row?.episode_number) || 1),
+        progressPct: Math.min(100, Math.max(8, Math.round((progress / duration) * 100))),
       });
       if (list.length >= 10) break;
     }
@@ -311,7 +310,7 @@ export default function HomeScreen() {
         <InAppEpisodeAlertMonitor />
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <SkeletonHero />
-          <Text style={styles.skeletonRailLabel}>MEMUAT KATALOG LOKLOK...</Text>
+          <Text style={styles.skeletonRailLabel}>MEMUAT KATALOG...</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.skeletonRailRow}>
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonRail key={i} />
@@ -335,29 +334,18 @@ export default function HomeScreen() {
   }
 
   const currentHero = heroSourceList[activeBannerIndex % (heroSourceList.length || 1)] || trendingList[0];
+  const gridShowcaseItems = (
+    activeCategory === "movie" && rails.data?.topMovies?.length
+      ? rails.data.topMovies
+      : (home.data.popular?.length ? home.data.popular : trendingList)
+  ).slice(0, 6);
   const top10Popular = trendingList.slice(0, 10);
   const filmList = homeFilms.data?.posts ?? [];
   const isHeroSaved = currentHero ? bookmarks.isBookmarked(currentHero.id) : false;
 
-  const username =
-    auth.profile?.username ||
-    auth.user?.user_metadata?.username ||
-    auth.user?.email?.split("@")[0] ||
-    "NimeWave";
-
-  const displayName =
-    auth.profile?.display_name ||
-    auth.user?.user_metadata?.full_name ||
-    auth.user?.user_metadata?.name ||
-    username;
-
-  const resolvedAvatarUri = resolveUserAvatarUrl(auth.user, auth.profile);
-  const userAvatarFallbackColor = getDefaultUserAvatarColor(auth.user?.id || username);
-
   const userExp = Math.max(0, Number(auth.profile?.exp || 0));
   const levelInfo = getLevelProgressInfo(userExp);
   const userLevel = auth.profile?.level ?? levelInfo.level;
-  const activeTier = getTierForLevel(userLevel).currentTier;
 
   const showFilmSection = activeCategory === "all" || activeCategory === "film" || activeCategory === "movie";
   const showAnimeSection = activeCategory === "all" || activeCategory === "anime";
@@ -380,83 +368,10 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* ══════════════════════════════════════════════════════════════
-            1. LOKLOK TOP HEADER (BRAND, WALLET/TIER, NOTIF, SEARCH, TABS)
+            1. TOP STREAMING HEADER (SEARCH PILL, WALLET, HISTORY, BELL + TABS)
             ══════════════════════════════════════════════════════════════ */}
         <View style={styles.topHeaderSection}>
-          <View style={styles.topBrandRow}>
-            <View style={styles.brandLeft}>
-              <Text style={styles.brandTitle}>NimeWave</Text>
-              <View style={styles.loklokEditionPill}>
-                <Text style={styles.loklokEditionText}>LOKLOK</Text>
-              </View>
-            </View>
-
-            <View style={styles.topRightActions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Tier ${activeTier.name}, Level ${userLevel}`}
-                onPress={() => {
-                  hapticLight();
-                  setTierModalVisible(true);
-                }}
-                style={({ pressed }) => [styles.compactLevelPill, pressed && styles.btnPressed]}
-              >
-                <TierEmblem tierId={activeTier.id} size={13} />
-                <Text style={styles.compactLevelText}>Lv.{userLevel}</Text>
-              </Pressable>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Saldo Token ${tokenBalance} dan Crystall ${crystalBalance}`}
-                onPress={() => {
-                  hapticLight();
-                  router.push("/topup" as never);
-                }}
-                style={({ pressed }) => [styles.compactWalletPill, pressed && styles.btnPressed]}
-              >
-                <NimeWaveTokenIcon size={14} />
-                <Text style={styles.compactWalletText}>{tokenBalance.toLocaleString("id-ID")}</Text>
-                <View style={styles.walletDivider} />
-                <Image
-                  source={require("@/assets/images/topup/topup-crystal.png")}
-                  style={styles.topCrystalImg}
-                  contentFit="contain"
-                />
-                <Text style={styles.compactWalletText}>{crystalBalance.toLocaleString("id-ID")}</Text>
-              </Pressable>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Notifikasi dan Hadiah"
-                onPress={() => {
-                  hapticLight();
-                  setNotifSheetVisible(true);
-                }}
-                style={({ pressed }) => [styles.iconCircleBtn, pressed && styles.btnPressed]}
-                hitSlop={6}
-              >
-                <AppIcon name="bell" size={18} color={LOKLOK.text} />
-                {unreadNotifCount > 0 ? <View style={styles.notifBadgeDot} /> : null}
-              </Pressable>
-
-              <BorderAvatar
-                avatarUrl={resolvedAvatarUri}
-                fallbackText={displayName || username}
-                fallbackColor={userAvatarFallbackColor}
-                borderId={equippedBorderId}
-                avatarSize={34}
-                onPress={() => {
-                  hapticLight();
-                  router.push("/(tabs)/profile" as never);
-                }}
-                accessibilityLabel="Buka Profil"
-                style={styles.miniAvatarWrap}
-              />
-            </View>
-          </View>
-
-          {/* Search Pill + Chat Action */}
-          <View style={styles.topSearchActionRow}>
+          <View style={styles.topSearchBarRow}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cari anime, film, atau series"
@@ -464,7 +379,7 @@ export default function HomeScreen() {
                 hapticLight();
                 router.push("/search" as never);
               }}
-              style={({ pressed }) => [styles.topSearchInputBar, pressed && styles.btnPressed]}
+              style={({ pressed }) => [styles.topSearchPill, pressed && styles.btnPressed]}
             >
               <AppIcon name="magnify" size={18} color={LOKLOK.accentBright} />
               <Text style={styles.topSearchPlaceholder} numberOfLines={1}>
@@ -474,19 +389,53 @@ export default function HomeScreen() {
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Buka Chat Global"
+              accessibilityLabel={`Saldo Token ${tokenBalance} dan Crystall ${crystalBalance}`}
               onPress={() => {
                 hapticLight();
-                router.push("/chat-global" as never);
+                router.push("/topup" as never);
               }}
-              style={({ pressed }) => [styles.topQuickActionBtn, pressed && styles.btnPressed]}
+              style={({ pressed }) => [styles.compactWalletPill, pressed && styles.btnPressed]}
             >
-              <AppIcon name="chat" size={16} color={LOKLOK.accentBright} />
-              <Text style={styles.topQuickActionText}>Chat</Text>
+              <NimeWaveTokenIcon size={14} />
+              <Text style={styles.compactWalletText}>{tokenBalance.toLocaleString("id-ID")}</Text>
+              <View style={styles.walletDivider} />
+              <Image
+                source={require("@/assets/images/topup/topup-crystal.png")}
+                style={styles.topCrystalImg}
+                contentFit="contain"
+              />
+              <Text style={styles.compactWalletText}>{crystalBalance.toLocaleString("id-ID")}</Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Riwayat Tontonan"
+              onPress={() => {
+                hapticLight();
+                router.push("/(tabs)/history" as never);
+              }}
+              style={({ pressed }) => [styles.iconCircleBtn, pressed && styles.btnPressed]}
+              hitSlop={6}
+            >
+              <AppIcon name="history" size={18} color={LOKLOK.text} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Notifikasi dan Hadiah"
+              onPress={() => {
+                hapticLight();
+                setNotifSheetVisible(true);
+              }}
+              style={({ pressed }) => [styles.iconCircleBtn, pressed && styles.btnPressed]}
+              hitSlop={6}
+            >
+              <AppIcon name="bell-outline" size={18} color={LOKLOK.text} />
+              {unreadNotifCount > 0 ? <View style={styles.notifBadgeDot} /> : null}
             </Pressable>
           </View>
 
-          {/* Loklok Horizontal Category Tabs */}
+          {/* Horizontal Category Tabs */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -521,7 +470,7 @@ export default function HomeScreen() {
         </View>
 
         {/* ══════════════════════════════════════════════════════════════
-            2. LOKLOK IMMERSIVE HERO CAROUSEL
+            2. IMMERSIVE HERO CAROUSEL
             ══════════════════════════════════════════════════════════════ */}
         {currentHero ? (
           <View
@@ -669,7 +618,34 @@ export default function HomeScreen() {
         ) : null}
 
         {/* ══════════════════════════════════════════════════════════════
-            3. LANJUTKAN MENONTON (CONTINUE WATCHING)
+            2.5 QUICK GENRE CHIPS (SINGLE-TAP FILTER DISCOVERY)
+            ══════════════════════════════════════════════════════════════ */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.quickGenreStrip}
+        >
+          {QUICK_GENRE_CHIPS.map((genre) => (
+            <Pressable
+              key={genre}
+              accessibilityRole="button"
+              accessibilityLabel={`Cari genre ${genre}`}
+              onPress={() => {
+                hapticLight();
+                router.push({
+                  pathname: "/search",
+                  params: { genre, title: genre },
+                } as never);
+              }}
+              style={({ pressed }) => [styles.quickGenreChip, pressed && styles.btnPressed]}
+            >
+              <Text style={styles.quickGenreText}>{genre}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+
+        {/* ══════════════════════════════════════════════════════════════
+            3. LANJUTKAN MENONTON (CONTINUE WATCHING WITH PROGRESS BAR)
             ══════════════════════════════════════════════════════════════ */}
         {resumeRows.length > 0 ? (
           <View style={styles.sectionWrap}>
@@ -720,6 +696,14 @@ export default function HomeScreen() {
                       <AppIcon name="play-circle" size={11} color="#FFFFFF" />
                       <Text style={styles.resumeEpText}>Ep {entry.episode}</Text>
                     </View>
+                    <View style={styles.resumeProgressTrack}>
+                      <View
+                        style={[
+                          styles.resumeProgressFill,
+                          { width: `${entry.progressPct}%` },
+                        ]}
+                      />
+                    </View>
                   </View>
                   <Text style={styles.animeCardTitle} numberOfLines={2}>
                     {entry.title}
@@ -731,7 +715,91 @@ export default function HomeScreen() {
         ) : null}
 
         {/* ══════════════════════════════════════════════════════════════
-            4. FILM & SERIES PILIHAN (UNIFIED NIMEWAVE PROVIDERS)
+            4. POPULER HARI INI (3-COLUMN VERTICAL POSTER GRID)
+            ══════════════════════════════════════════════════════════════ */}
+        {gridShowcaseItems.length > 0 && activeCategory !== "film" ? (
+          <View style={styles.sectionWrap}>
+            <View style={styles.sectionHeaderRow}>
+              <View style={styles.sectionHeaderLeft}>
+                <View style={styles.verticalBar} />
+                <Text style={styles.sectionTitleText}>
+                  {activeCategory === "movie" ? "Movie Pilihan" : "Populer Hari Ini"}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/search",
+                    params:
+                      activeCategory === "movie"
+                        ? { format: "MOVIE", sort: "SCORE_DESC", title: "Movie Pilihan" }
+                        : { sort: "POPULARITY_DESC", title: "Populer Hari Ini" },
+                  } as never)
+                }
+              >
+                <Text style={styles.rankingLinkText}>Lihat Semua &gt;</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.posterGrid3Col}>
+              {gridShowcaseItems.map((item) => {
+                const title = animeTitle(item);
+                const poster = getOptimizedImageUri(
+                  item.coverImage?.extraLarge || item.coverImage?.large || "",
+                  POSTER_W
+                );
+                return (
+                  <Pressable
+                    key={item.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={title}
+                    onPress={() => {
+                      hapticLight();
+                      prefetch(item.id);
+                      router.push((`/anime/${item.id}`) as never);
+                    }}
+                    style={({ pressed }) => [
+                      styles.gridPosterCard,
+                      { width: gridCardWidth },
+                      pressed && styles.btnPressed,
+                    ]}
+                  >
+                    <View style={styles.gridPosterThumb}>
+                      {poster ? (
+                        <Image
+                          source={{ uri: poster }}
+                          style={StyleSheet.absoluteFill}
+                          contentFit="cover"
+                          transition={150}
+                          cachePolicy="memory-disk"
+                        />
+                      ) : null}
+                      {item.episodes ? (
+                        <View style={styles.gridEpBadge}>
+                          <Text style={styles.gridEpText}>{item.episodes} Ep</Text>
+                        </View>
+                      ) : null}
+                      {item.averageScore ? (
+                        <View style={styles.cardScoreBadge}>
+                          <Text style={styles.cardScoreStar}>★</Text>
+                          <Text style={styles.cardScoreValue}>
+                            {(item.averageScore / 10).toFixed(1)}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    <Text style={styles.gridPosterTitle} numberOfLines={2}>
+                      {title}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
+        {/* ══════════════════════════════════════════════════════════════
+            5. FILM & SERIES PILIHAN (UNIFIED NIMEWAVE PROVIDERS)
             ══════════════════════════════════════════════════════════════ */}
         {showFilmSection && filmList.length > 0 ? (
           <View style={styles.sectionWrap}>
@@ -787,7 +855,7 @@ export default function HomeScreen() {
         ) : null}
 
         {/* ══════════════════════════════════════════════════════════════
-            5. ANIME TERBARU & TOP 10 POPULER
+            6. ANIME TERBARU & TOP 10 POPULER
             ══════════════════════════════════════════════════════════════ */}
         {showAnimeSection && (latestAnime.data?.length || rails.data?.ongoing?.length) ? (
           <AnimeRail
@@ -863,9 +931,6 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {/* ══════════════════════════════════════════════════════════════
-            6. RAILS LAINNYA (TRENDING, ONGOING, POPULAR, TOP MOVIES)
-            ══════════════════════════════════════════════════════════════ */}
         {showAnimeSection && home.data.trending?.length ? (
           <AnimeRail
             title="Sedang Trending"
@@ -879,14 +944,6 @@ export default function HomeScreen() {
             title="Tayang Musim Ini"
             items={rails.data.ongoing}
             seeAllParams={{ status: "RELEASING", sort: "POPULARITY_DESC", title: "Tayang Musim Ini" }}
-          />
-        ) : null}
-
-        {showAnimeSection && home.data.popular?.length ? (
-          <AnimeRail
-            title="Populer Sepanjang Masa"
-            items={home.data.popular}
-            seeAllParams={{ sort: "POPULARITY_DESC", title: "Populer Sepanjang Masa" }}
           />
         ) : null}
 
@@ -1029,71 +1086,42 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.985 }],
   },
 
-  // ─── 1. LOKLOK TOP HEADER ───
+  // ─── 1. TOP STREAMING HEADER ───
   topHeaderSection: {
     width: "100%",
     gap: 10,
-    paddingTop: 2,
+    paddingTop: 4,
   },
-  topBrandRow: {
+  topSearchBarRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 8,
   },
-  brandLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-  },
-  brandTitle: {
-    fontFamily: "Nunito-Black",
-    fontSize: 20,
-    color: LOKLOK.text,
-    letterSpacing: -0.4,
-  },
-  loklokEditionPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: LOKLOK.accentSoft,
-    borderWidth: 1,
-    borderColor: LOKLOK.accentBorder,
-  },
-  loklokEditionText: {
-    fontFamily: "Nunito-ExtraBold",
-    fontSize: 9,
-    color: LOKLOK.accentBright,
-    letterSpacing: 0.8,
-  },
-  topRightActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-  },
-  compactLevelPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 12,
+  topSearchPill: {
+    flex: 1,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: LOKLOK.surface,
     borderWidth: 1,
     borderColor: LOKLOK.border,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 13,
   },
-  compactLevelText: {
-    fontFamily: "Nunito-ExtraBold",
-    fontSize: 10.5,
-    color: LOKLOK.textSecondary,
+  topSearchPlaceholder: {
+    flex: 1,
+    fontFamily: "Nunito-SemiBold",
+    fontSize: 12.5,
+    color: LOKLOK.textMuted,
   },
   compactWalletPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
     paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 12,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: LOKLOK.surface,
     borderWidth: 1,
     borderColor: LOKLOK.border,
@@ -1114,19 +1142,12 @@ const styles = StyleSheet.create({
     height: 13,
   },
   iconCircleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: LOKLOK.surface,
-    borderWidth: 1,
-    borderColor: LOKLOK.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  miniAvatarWrap: {
     width: 36,
     height: 36,
     borderRadius: 18,
+    backgroundColor: LOKLOK.surface,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1140,46 +1161,6 @@ const styles = StyleSheet.create({
     backgroundColor: LOKLOK.accent,
     borderWidth: 1.5,
     borderColor: LOKLOK.surface,
-  },
-  topSearchActionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  topSearchInputBar: {
-    flex: 1,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: LOKLOK.surface,
-    borderWidth: 1,
-    borderColor: LOKLOK.border,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    paddingHorizontal: 14,
-  },
-  topSearchPlaceholder: {
-    flex: 1,
-    fontFamily: "Nunito-SemiBold",
-    fontSize: 13,
-    color: LOKLOK.textMuted,
-  },
-  topQuickActionBtn: {
-    height: 42,
-    paddingHorizontal: 13,
-    borderRadius: 21,
-    backgroundColor: LOKLOK.surface,
-    borderWidth: 1,
-    borderColor: LOKLOK.border,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  topQuickActionText: {
-    fontFamily: "Nunito-Bold",
-    fontSize: 12,
-    color: LOKLOK.text,
   },
   categoryTabsRow: {
     flexDirection: "row",
@@ -1221,7 +1202,7 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     width: "100%",
-    height: 232,
+    height: 242,
     borderRadius: 20,
     overflow: "hidden",
     backgroundColor: LOKLOK.surface,
@@ -1230,11 +1211,11 @@ const styles = StyleSheet.create({
   },
   heroDarkMask: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 12, 16, 0.36)",
+    backgroundColor: "rgba(10, 11, 15, 0.34)",
     ...(Platform.OS === "web"
       ? ({
           backgroundImage:
-            "linear-gradient(180deg, rgba(11,12,16,0.05) 0%, rgba(11,12,16,0.35) 38%, rgba(11,12,16,0.86) 76%, rgba(11,12,16,0.98) 100%)",
+            "linear-gradient(180deg, rgba(10,11,15,0.05) 0%, rgba(10,11,15,0.34) 38%, rgba(10,11,15,0.86) 76%, rgba(10,11,15,0.98) 100%)",
         } as any)
       : {}),
   },
@@ -1263,7 +1244,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(11, 12, 16, 0.72)",
+    backgroundColor: "rgba(10, 11, 15, 0.72)",
     borderWidth: 1,
     borderColor: LOKLOK.borderStrong,
     paddingHorizontal: 8,
@@ -1351,7 +1332,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "rgba(21, 24, 34, 0.85)",
+    backgroundColor: "rgba(19, 22, 32, 0.85)",
     borderWidth: 1,
     borderColor: LOKLOK.borderStrong,
     borderRadius: 20,
@@ -1385,6 +1366,65 @@ const styles = StyleSheet.create({
     width: 5,
     height: 4.5,
     backgroundColor: LOKLOK.surfaceInteractive,
+  },
+
+  // ─── QUICK GENRE CHIPS ───
+  quickGenreStrip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  quickGenreChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 16,
+    backgroundColor: LOKLOK.surface,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
+  },
+  quickGenreText: {
+    fontFamily: "Nunito-Bold",
+    fontSize: 12,
+    color: LOKLOK.textSecondary,
+  },
+
+  // ─── 3-COLUMN POSTER GRID ───
+  posterGrid3Col: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  gridPosterCard: {
+    gap: 6,
+  },
+  gridPosterThumb: {
+    width: "100%",
+    aspectRatio: 0.72,
+    borderRadius: 10,
+    overflow: "hidden",
+    backgroundColor: LOKLOK.surface,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
+  },
+  gridEpBadge: {
+    position: "absolute",
+    top: 6,
+    left: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
+    backgroundColor: "rgba(10, 11, 15, 0.80)",
+  },
+  gridEpText: {
+    color: LOKLOK.text,
+    fontFamily: "Nunito-Bold",
+    fontSize: 9.5,
+  },
+  gridPosterTitle: {
+    fontFamily: "Nunito-Bold",
+    fontSize: 11.5,
+    lineHeight: 15.5,
+    color: LOKLOK.text,
   },
 
   // ─── RAILS ───
@@ -1453,7 +1493,7 @@ const styles = StyleSheet.create({
   },
   resumeEpPill: {
     position: "absolute",
-    bottom: 6,
+    bottom: 9,
     left: 6,
     flexDirection: "row",
     alignItems: "center",
@@ -1461,12 +1501,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.92)",
+    backgroundColor: "rgba(246, 30, 77, 0.92)",
   },
   resumeEpText: {
     color: "#FFFFFF",
     fontFamily: "Nunito-ExtraBold",
     fontSize: 10,
+  },
+  resumeProgressTrack: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 3,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+  },
+  resumeProgressFill: {
+    height: "100%",
+    backgroundColor: LOKLOK.accent,
   },
   filmCornerBadge: {
     position: "absolute",
@@ -1475,7 +1527,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
-    backgroundColor: "rgba(11, 12, 16, 0.82)",
+    backgroundColor: "rgba(10, 11, 15, 0.82)",
     borderWidth: 1,
     borderColor: LOKLOK.borderStrong,
   },
@@ -1491,7 +1543,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: "rgba(11, 12, 16, 0.78)",
+    backgroundColor: "rgba(10, 11, 15, 0.78)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,

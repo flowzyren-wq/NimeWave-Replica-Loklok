@@ -164,7 +164,7 @@ export function AppAnnouncementModal({
           {/* Header Row: Bell Icon + Title + Close Button */}
           <View style={styles.headerRow}>
             <View style={styles.titleWithIcon}>
-              <AppIcon name="bell" size={18} color="#6C5CE7" />
+              <AppIcon name="bell" size={18} color="#F61E4D" />
               <Text style={styles.headerTitle}>{config.title || "[ INFO ]"}</Text>
             </View>
 
@@ -272,10 +272,10 @@ const styles = StyleSheet.create({
   cardContainer: {
     width: "100%",
     maxWidth: 400,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: "rgba(108, 92, 231, 0.35)",
+    borderColor: "rgba(246, 30, 77, 0.35)",
     paddingHorizontal: 22,
     paddingTop: 20,
     paddingBottom: 22,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   },
   bulletSymbol: {
     fontSize: 14,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     marginRight: 8,
     lineHeight: 20,
     fontWeight: "800",
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   versionTagText: {
     fontSize: 12.5,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
     letterSpacing: 0.3,
   },
   glassActionsRow: {
@@ -371,9 +371,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderWidth: 1,
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
     borderRadius: 24,
     paddingVertical: 12,
     paddingHorizontal: 14,

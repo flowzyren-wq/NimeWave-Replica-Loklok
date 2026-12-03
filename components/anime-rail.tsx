@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 16,
     borderRadius: 2,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   title: {
     color: "#F5F7FA",

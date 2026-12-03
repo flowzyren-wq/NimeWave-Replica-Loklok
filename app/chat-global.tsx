@@ -48,9 +48,9 @@ function formatChatTime(dateStr: string): string {
 
 // Generate nama warna yang harmonis dan konsisten berdasarkan string username
 const NAME_COLORS = [
-  "#6C5CE7", // Cyan Sky
+  "#F61E4D", // Cyan Sky
   "#4ADE80", // Emerald Green
-  "#6C5CE7", // Rose Red
+  "#F61E4D", // Rose Red
   "#A855F7", // Purple
   "#F59E0B", // Amber Gold
   "#2DD4BF", // Teal
@@ -86,8 +86,8 @@ function getTierPillColors(tierName: string) {
       };
     case "ruby star":
       return {
-        bg: "rgba(108, 92, 231, 0.16)",
-        border: "rgba(108, 92, 231, 0.45)",
+        bg: "rgba(246, 30, 77, 0.16)",
+        border: "rgba(246, 30, 77, 0.45)",
         text: "#FDA4AF",
       };
     case "amethyst":
@@ -98,8 +98,8 @@ function getTierPillColors(tierName: string) {
       };
     case "sapphire":
       return {
-        bg: "rgba(108, 92, 231, 0.16)",
-        border: "rgba(108, 92, 231, 0.45)",
+        bg: "rgba(246, 30, 77, 0.16)",
+        border: "rgba(246, 30, 77, 0.45)",
         text: "#7DD3FC",
       };
     case "emerald":
@@ -636,7 +636,7 @@ export default function ChatGlobalScreen() {
       >
         {loading ? (
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color="#6C5CE7" />
+            <ActivityIndicator size="large" color="#F61E4D" />
             <Text style={styles.loadingText}>Memuat percakapan global...</Text>
           </View>
         ) : (
@@ -699,7 +699,7 @@ export default function ChatGlobalScreen() {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={() => loadMessages(true)}
-                tintColor="#6C5CE7"
+                tintColor="#F61E4D"
               />
             }
             ListEmptyComponent={
@@ -739,7 +739,7 @@ export default function ChatGlobalScreen() {
         {replyingTo && (
           <View style={styles.replyingBar}>
             <View style={styles.replyingBarLeft}>
-              <AppIcon name="reply" size={16} color="#6C5CE7" />
+              <AppIcon name="reply" size={16} color="#F61E4D" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.replyingTargetName} numberOfLines={1}>
                   Membalas {replyingTo.senderName}
@@ -952,7 +952,7 @@ const styles = StyleSheet.create({
     borderColor: "#222D3D",
   },
   roomPillActive: {
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
     backgroundColor: "rgba(2, 132, 199, 0.15)",
   },
   roomPillHash: {
@@ -961,7 +961,7 @@ const styles = StyleSheet.create({
     color: "#64748B",
   },
   roomPillHashActive: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   roomPillLabel: {
     fontSize: 12.5,
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
   levelPillText: {
     fontSize: 9.5,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── REPLY QUOTE BOX ───
@@ -1164,7 +1164,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "#131A26",
     borderTopWidth: 1,
-    borderTopColor: "#1B1F2B",
+    borderTopColor: "#1B1F2D",
     paddingHorizontal: 16,
     paddingVertical: 7,
   },
@@ -1177,7 +1177,7 @@ const styles = StyleSheet.create({
   replyingTargetName: {
     fontSize: 11.5,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   replyingTextSnippet: {
     fontSize: 11,
@@ -1243,12 +1243,12 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
   sendBtnDisabled: {
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     opacity: 0.6,
   },
   sendBtnCooldown: {
@@ -1286,7 +1286,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 3,
     borderRadius: 2,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   bottomNavText: {
     fontSize: 13.5,
@@ -1308,7 +1308,7 @@ const styles = StyleSheet.create({
   floatingNewMsgBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,

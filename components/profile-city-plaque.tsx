@@ -26,7 +26,7 @@ export const WANDERER_THEME: CityTheme = {
 };
 
 const CITY_THEMES: Record<string, CityTheme> = {
-  aetheria: { name: 'AETHERIA', accent: '#6C5CE7', secondary: '#E0F2FE', material: 'diamond' },
+  aetheria: { name: 'AETHERIA', accent: '#F61E4D', secondary: '#E0F2FE', material: 'diamond' },
   lunaris: { name: 'LUNARIS', accent: '#22D3EE', secondary: '#CFFAFE', material: 'silver' },
   velmora: { name: 'VELMORA', accent: '#10B981', secondary: '#D1FAE5', material: 'emerald' },
   eldoria: { name: 'ELDORIA', accent: '#F59E0B', secondary: '#FEF3C7', material: 'gold' },
@@ -94,7 +94,7 @@ const CityEmblemSvg: React.FC<{ cityId: string; size?: number; accent: string }>
             strokeWidth="1.6"
           />
           <Circle cx="32" cy="32" r="4.2" fill="#0B132B" stroke="#E2E8F0" strokeWidth="1.5" />
-          <Circle cx="32" cy="32" r="1.8" fill="#6C5CE7" />
+          <Circle cx="32" cy="32" r="1.8" fill="#F61E4D" />
         </>
       ) : normId === 'aetheria' || !CITY_THEMES[normId] ? (
         <>

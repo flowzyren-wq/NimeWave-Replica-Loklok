@@ -194,7 +194,7 @@ export const TierEmblem = memo(function TierEmblem({
           <Polygon
             points="16,2 19.5,10 28,7.5 22,15 29.5,19 20.5,20.5 22,29 16,23.5 10,29 11.5,20.5 2.5,19 10,15 4,7.5 12.5,10"
             fill="#881337"
-            stroke="#6C5CE7"
+            stroke="#F61E4D"
             strokeWidth="1.5"
           />
           <Polygon

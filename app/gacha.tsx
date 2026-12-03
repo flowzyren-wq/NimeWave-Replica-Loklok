@@ -437,7 +437,7 @@ export default function GachaScreen() {
           {/* Loading Glow & Message */}
           <View style={styles.loadingContainer}>
             <View style={styles.loadingGlowBox}>
-              <ActivityIndicator size="large" color="#6C5CE7" />
+              <ActivityIndicator size="large" color="#F61E4D" />
             </View>
             <Text style={styles.loadingTitle}>Memuat NimeWave Gacha...</Text>
             <Text style={styles.loadingSubtitle}>
@@ -565,7 +565,7 @@ export default function GachaScreen() {
             </View>
             <View style={styles.infoCardRight}>
               <Text style={styles.infoCardLink}>Lihat info</Text>
-              <AppIcon name="arrow-right" size={14} color="#6C5CE7" />
+              <AppIcon name="arrow-right" size={14} color="#F61E4D" />
             </View>
           </Pressable>
 
@@ -591,7 +591,7 @@ export default function GachaScreen() {
                 {equippedBonusPercent > 0 ? (
                   <>
                     Aktif:{" "}
-                    <Text style={{ color: "#6C5CE7", fontWeight: "700" }}>
+                    <Text style={{ color: "#F61E4D", fontWeight: "700" }}>
                       {allBanners.find((b) => b.id === activeWallpaperId)?.name || "Wallpaper Pilihan"}
                     </Text>{" "}
                     (
@@ -709,7 +709,7 @@ export default function GachaScreen() {
           {/* ─── 8. WALLPAPER GROUPS BY RARITY (100% DATABASE DRIVEN) ─── */}
           {isLoadingBanners ? (
             <View style={styles.emptyCatalogContainer}>
-              <ActivityIndicator size="large" color="#6C5CE7" />
+              <ActivityIndicator size="large" color="#F61E4D" />
               <Text style={styles.emptyCatalogTitle}>Memuat Koleksi Gacha...</Text>
               <Text style={styles.emptyCatalogSubtitle}>
                 Mengambil data katalog banner langsung dari database utama NimeWave.
@@ -727,7 +727,7 @@ export default function GachaScreen() {
                 onPress={loadData}
                 style={({ pressed }) => [styles.reloadCatalogBtn, pressed && { opacity: 0.8 }]}
               >
-                <AppIcon name="refresh" size={15} color="#6C5CE7" />
+                <AppIcon name="refresh" size={15} color="#F61E4D" />
                 <Text style={styles.reloadCatalogBtnText}>Muat Ulang Katalog</Text>
               </Pressable>
             </View>
@@ -1195,7 +1195,7 @@ export default function GachaScreen() {
 
             <Text style={[styles.previewSubtitle, { textAlign: "center", marginBottom: 16, lineHeight: 20 }]}>
               Saldo Crystal kamu saat ini{" "}
-              <Text style={{ color: "#6C5CE7", fontWeight: "700" }}>{crystalBalance.toLocaleString()} Crystal</Text>,
+              <Text style={{ color: "#F61E4D", fontWeight: "700" }}>{crystalBalance.toLocaleString()} Crystal</Text>,
               sedangkan untuk Summon {insufficientDetails?.count}x dibutuhkan{" "}
               <Text style={{ color: "#F59E0B", fontWeight: "700" }}>{insufficientDetails?.cost.toLocaleString()} Crystal</Text>.
               {"\n"}Silakan tukarkan Token hasil menonton untuk mendapatkan Crystall lagi!
@@ -1287,7 +1287,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     marginTop: 6,
     marginBottom: 16,
     backgroundColor: "#111827",
@@ -1323,7 +1323,7 @@ const styles = StyleSheet.create({
   summonTitle1x: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#6C5CE7", // Cyan-blue
+    color: "#F61E4D", // Cyan-blue
   },
   summonTitle10x: {
     fontSize: 16,
@@ -1359,10 +1359,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     paddingHorizontal: 14,
     paddingVertical: 13,
     marginBottom: 16,
@@ -1390,15 +1390,15 @@ const styles = StyleSheet.create({
   infoCardLink: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── BONUS EXP WALLPAPER CARD ───
   expBonusCard: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     padding: 16,
     marginBottom: 20,
   },
@@ -1491,10 +1491,10 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     paddingHorizontal: 14,
     height: 44,
     marginBottom: 18,
@@ -1516,7 +1516,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 10,
     borderWidth: 1,
     paddingHorizontal: 12,
@@ -1560,7 +1560,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     backgroundColor: "#161D2B",
   },
   wallpaperCardLocked: {
@@ -1605,7 +1605,7 @@ const styles = StyleSheet.create({
   pakaiBtnText: {
     fontSize: 11.5,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   equippedBadge: {
     flexDirection: "row",
@@ -1651,7 +1651,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#000",
@@ -1719,7 +1719,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 480,
     maxHeight: "88%",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 18,
     borderWidth: 1,
     borderColor: "#222D42",
@@ -1814,7 +1814,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   resultApplyBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   resultApplyBtnText: {
     fontSize: 14,
@@ -1822,7 +1822,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   resultCloseBtn: {
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
   },
   resultCloseBtnText: {
     fontSize: 14,
@@ -1938,8 +1938,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
-    borderColor: "#6C5CE7",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
+    borderColor: "#F61E4D",
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -1949,7 +1949,7 @@ const styles = StyleSheet.create({
   reloadCatalogBtnText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── FULL SCREEN INITIAL LOADING STATE (ANTI-CRASH) ───
@@ -1965,7 +1965,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
@@ -1996,10 +1996,10 @@ const styles = StyleSheet.create({
   previewCardBox: {
     width: "100%",
     maxWidth: 440,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     padding: 20,
   },
   previewTitle: {
@@ -2041,7 +2041,7 @@ const styles = StyleSheet.create({
   previewBannerExp: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   previewBtnRow: {
     flexDirection: "row",
@@ -2059,7 +2059,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   previewCancelBtn: {
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     flex: 1,
   },
   previewCancelText: {
@@ -2070,7 +2070,7 @@ const styles = StyleSheet.create({
     ...(Platform.OS === "web" ? ({ whiteSpace: "nowrap" } as any) : {}),
   },
   previewApplyBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   previewApplyText: {
     fontSize: 13.5,
@@ -2093,7 +2093,7 @@ const styles = StyleSheet.create({
   crystalInfoNumber: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   crystalInfoText: {
     fontSize: 13,
@@ -2161,13 +2161,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: "#151822",
+    borderColor: "#131620",
   },
   insufficientTopupBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     flex: 1.25,
     paddingHorizontal: 12,
-    shadowColor: "#6C5CE7",
+    shadowColor: "#F61E4D",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -2199,7 +2199,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#1B1F2B",
+    borderColor: "#1B1F2D",
     marginBottom: 12,
   },
   activeWallpaperBonusText: {

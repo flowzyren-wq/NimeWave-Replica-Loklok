@@ -555,7 +555,7 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#6C5CE7" />
+          <ActivityIndicator size="large" color="#F61E4D" />
         </View>
       </SafeAreaView>
     );
@@ -606,7 +606,7 @@ export default function ProfileScreen() {
         {toastMessage ? (
           <View style={styles.toastContainer} pointerEvents="none">
             <View style={styles.toastBox}>
-              <AppIcon name="information-outline" size={17} color="#6C5CE7" />
+              <AppIcon name="information-outline" size={17} color="#F61E4D" />
               <Text style={styles.toastText}>{toastMessage}</Text>
             </View>
           </View>
@@ -781,12 +781,40 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
 
-        {/* 2. BODY: SCROLLABLE MENU (INVENTORY BANNER, BORDER SHOP, GACHA BANNER) */}
+        {/* 2. BODY: SCROLLABLE MENU (QUICK SHORTCUTS, INVENTORY BANNER, BORDER SHOP, GACHA BANNER) */}
         <ScrollView
           style={styles.socialScrollView}
           contentContainerStyle={styles.socialScrollContent}
           showsVerticalScrollIndicator={false}
         >
+          {/* Quick Utility Row (Riwayat, Daftar Saya, Unduhan, Top Up) */}
+          <View style={styles.quickUtilityRow}>
+            {[
+              { label: "Riwayat", icon: "history", route: "/(tabs)/history" },
+              { label: "Daftar Saya", icon: "bookmark-outline", route: "/(tabs)/library" },
+              { label: "Unduhan", icon: "download-outline", route: "/downloads" },
+              { label: "Crystall", icon: "diamond-stone", route: "/topup" },
+            ].map((item) => (
+              <Pressable
+                key={item.label}
+                accessibilityRole="button"
+                accessibilityLabel={item.label}
+                onPress={() => {
+                  hapticLight();
+                  router.push(item.route as never);
+                }}
+                style={({ pressed }) => [styles.quickUtilityCard, pressed && styles.btnPressed]}
+              >
+                <View style={styles.quickUtilityIconBox}>
+                  <AppIcon name={item.icon} size={19} color="#F61E4D" />
+                </View>
+                <Text style={styles.quickUtilityLabel} numberOfLines={1}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
           {/* A. COMPACT INVENTORY INFO BANNER */}
           <Pressable
             accessibilityRole="button"
@@ -1021,7 +1049,7 @@ export default function ProfileScreen() {
       {toastMessage ? (
         <View style={styles.toastContainer} pointerEvents="none">
           <View style={styles.toastBox}>
-            <AppIcon name="information-outline" size={17} color="#6C5CE7" />
+            <AppIcon name="information-outline" size={17} color="#F61E4D" />
             <Text style={styles.toastText}>{toastMessage}</Text>
           </View>
         </View>
@@ -1369,7 +1397,7 @@ export default function ProfileScreen() {
             <View style={styles.tabItemsContainer}>
               {userCommentsQuery.isLoading ? (
                 <View style={styles.emptyStateBox}>
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                   <Text style={styles.emptySubtitle}>Memuat komentar Anda...</Text>
                 </View>
               ) : (userCommentsQuery.data?.length ?? 0) === 0 ? (
@@ -1655,7 +1683,7 @@ export default function ProfileScreen() {
             {/* Modal Header */}
             <View style={styles.avatarModalHeader}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                <AppIcon name="camera" size={20} color="#6C5CE7" />
+                <AppIcon name="camera" size={20} color="#F61E4D" />
                 <Text style={styles.modalTitle}>
                   {avatarMode === "choice"
                     ? "Ganti Avatar Profil"
@@ -1731,8 +1759,8 @@ export default function ProfileScreen() {
                   }}
                   style={({ pressed }) => [styles.avatarOptionCard, pressed && styles.btnPressed]}
                 >
-                  <View style={[styles.avatarOptionIconWrap, { backgroundColor: "rgba(108, 92, 231, 0.15)" }]}>
-                    <AppIcon name="link-variant" size={22} color="#6C5CE7" />
+                  <View style={[styles.avatarOptionIconWrap, { backgroundColor: "rgba(246, 30, 77, 0.15)" }]}>
+                    <AppIcon name="link-variant" size={22} color="#F61E4D" />
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.avatarOptionTitle}>2. Gunakan Tautan Gambar</Text>
@@ -1838,7 +1866,7 @@ export default function ProfileScreen() {
                         onPress={handlePasteAvatarUrl}
                         style={({ pressed }) => [styles.avatarPasteBtn, pressed && styles.btnPressed]}
                       >
-                        <AppIcon name="clipboard-outline" size={15} color="#6C5CE7" />
+                        <AppIcon name="clipboard-outline" size={15} color="#F61E4D" />
                         <Text style={styles.avatarPasteText}>Tempel</Text>
                       </Pressable>
                     )}
@@ -1946,7 +1974,7 @@ export default function ProfileScreen() {
                         onPress={handlePasteAvatarUrl}
                         style={({ pressed }) => [styles.avatarPasteBtn, pressed && styles.btnPressed]}
                       >
-                        <AppIcon name="clipboard-outline" size={15} color="#6C5CE7" />
+                        <AppIcon name="clipboard-outline" size={15} color="#F61E4D" />
                         <Text style={styles.avatarPasteText}>Tempel</Text>
                       </Pressable>
                     )}
@@ -2018,7 +2046,7 @@ export default function ProfileScreen() {
             {/* Sheet Header */}
             <View style={styles.replySheetHeader}>
               <View style={styles.replySheetTitleRow}>
-                <AppIcon name="chat" size={19} color="#6C5CE7" />
+                <AppIcon name="chat" size={19} color="#F61E4D" />
                 <Text style={styles.replySheetTitle}>Balasan Komentar</Text>
                 <View style={styles.replyCountBadge}>
                   <Text style={styles.replyCountBadgeText}>{repliesList.length}</Text>
@@ -2089,7 +2117,7 @@ export default function ProfileScreen() {
             >
               {loadingReplies ? (
                 <View style={styles.replyLoadingBox}>
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                   <Text style={styles.replyLoadingText}>Memuat balasan komunitas...</Text>
                 </View>
               ) : repliesList.length === 0 ? (
@@ -2227,7 +2255,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     borderRadius: 23,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.14)",
     alignItems: "center",
@@ -2297,6 +2325,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 130,
+  },
+  quickUtilityRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 14,
+  },
+  quickUtilityCard: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 11,
+    borderRadius: 14,
+    backgroundColor: "#131620",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+  },
+  quickUtilityIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(246, 30, 77, 0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  quickUtilityLabel: {
+    fontFamily: "Nunito-Bold",
+    fontSize: 11,
+    color: "#E2E8F0",
   },
   inventoryInfoBanner: {
     flexDirection: "row",
@@ -2572,7 +2629,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
@@ -2665,7 +2722,7 @@ const styles = StyleSheet.create({
   avatarFallback: {
     width: "100%",
     height: "100%",
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2688,7 +2745,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderWidth: 2,
     borderColor: "#0D0D10",
     alignItems: "center",
@@ -2788,9 +2845,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
   },
   tierPillIcon: {
     width: 16,
@@ -2799,7 +2856,7 @@ const styles = StyleSheet.create({
   levelPillText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   friendsPill: {
     flexDirection: "row",
@@ -2861,7 +2918,7 @@ const styles = StyleSheet.create({
   addFriendBtn: {
     height: 46,
     borderRadius: 16,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderWidth: 1,
     borderColor: "rgba(147, 197, 253, 0.28)",
     flexDirection: "row",
@@ -2965,7 +3022,7 @@ const styles = StyleSheet.create({
     left: "18%",
     right: "18%",
     height: 3,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderRadius: 1.5,
   },
 
@@ -2998,7 +3055,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3043,7 +3100,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 48,
     borderRadius: 6,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3118,7 +3175,7 @@ const styles = StyleSheet.create({
     width: "100%",
     aspectRatio: 0.72,
     position: "relative",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
   },
   bookmarkImage: {
     width: "100%",
@@ -3127,7 +3184,7 @@ const styles = StyleSheet.create({
   bookmarkImageFallback: {
     width: "100%",
     height: "100%",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3209,7 +3266,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 48,
     borderRadius: 8,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3231,12 +3288,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
   },
   historyEpText: {
     fontFamily: "Nunito-Bold",
     fontSize: 10.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   historyTimeText: {
     fontFamily: "Nunito-Regular",
@@ -3295,7 +3352,7 @@ const styles = StyleSheet.create({
     maxWidth: 340,
     padding: 22,
     borderRadius: 22,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     gap: 12,
@@ -3393,7 +3450,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   googleSearchBtnText: {
     fontFamily: "Nunito-Bold",
@@ -3487,14 +3544,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
   },
   avatarPasteText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   modalTextInput: {
     backgroundColor: "rgba(255, 255, 255, 0.06)",
@@ -3543,7 +3600,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 11,
     borderRadius: 12,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3623,14 +3680,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
   },
   replyCountBadgeText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   replyCloseBtn: {
     width: 32,
@@ -3647,7 +3704,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: "rgba(255, 255, 255, 0.03)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.15)",
+    borderColor: "rgba(246, 30, 77, 0.15)",
     gap: 6,
   },
   replyPinnedHeader: {
@@ -3685,7 +3742,7 @@ const styles = StyleSheet.create({
   replyPinnedAnime: {
     fontFamily: "Nunito-SemiBold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     flex: 1,
   },
   replySectionDivider: {
@@ -3807,7 +3864,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },

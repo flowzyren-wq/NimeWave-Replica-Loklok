@@ -415,7 +415,7 @@ export default function InventoryScreen() {
                   contentFit="contain"
                 />
                 <Text style={styles.crystalPillText}>{crystalBalance.toLocaleString("id-ID")}</Text>
-                <AppIcon name="plus" size={11} color="#6C5CE7" style={{ marginLeft: 2 }} />
+                <AppIcon name="plus" size={11} color="#F61E4D" style={{ marginLeft: 2 }} />
               </Pressable>
             </View>
           </View>
@@ -762,7 +762,7 @@ export default function InventoryScreen() {
             <View style={styles.modalContainer}>
               <View style={styles.modalHeader}>
                 <View style={styles.modalTitleRow}>
-                  <AppIcon name="shield-crown" size={20} color="#6C5CE7" />
+                  <AppIcon name="shield-crown" size={20} color="#F61E4D" />
                   <Text style={styles.modalTitle}>Clans & Squad</Text>
                 </View>
                 <Pressable onPress={() => setActiveModal(null)} style={styles.modalCloseBtn}>
@@ -819,7 +819,7 @@ export default function InventoryScreen() {
             <View style={styles.modalContainer}>
               <View style={styles.modalHeader}>
                 <View style={styles.modalTitleRow}>
-                  <AppIcon name="information" size={20} color="#6C5CE7" />
+                  <AppIcon name="information" size={20} color="#F61E4D" />
                   <Text style={styles.modalTitle}>Panduan Inventory</Text>
                 </View>
                 <Pressable onPress={() => setActiveModal(null)} style={styles.modalCloseBtn}>
@@ -915,7 +915,7 @@ export default function InventoryScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   safeContainer: {
     flex: 1,
@@ -1006,7 +1006,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
   },
   avatarInitialWrap: {
     width: 48,
@@ -1066,7 +1066,7 @@ const styles = StyleSheet.create({
   crystalPillText: {
     fontFamily: "Nunito-Black",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── SECTION "MENU" ───
@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   itemCardActive: {
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
     backgroundColor: "rgba(255, 255, 255, 0.05)",
   },
   itemThumbImg: {
@@ -1258,8 +1258,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.15)",
   },
   equipBtnActive: {
-    backgroundColor: "#6C5CE7",
-    borderColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
+    borderColor: "#F61E4D",
   },
   equipBtnText: {
     fontFamily: "Nunito-Bold",
@@ -1268,7 +1268,7 @@ const styles = StyleSheet.create({
   },
   equipBtnTextActive: {
     fontFamily: "Nunito-Black",
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
 
   // ─── GACHA WALLPAPER ───
@@ -1328,18 +1328,18 @@ const styles = StyleSheet.create({
   gachaBalanceVal: {
     fontFamily: "Nunito-Black",
     fontSize: 13,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   gachaTopUpLink: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
   },
   gachaTopUpLinkText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   feedbackAlert: {
     padding: 10,
@@ -1397,7 +1397,7 @@ const styles = StyleSheet.create({
   spinCostText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── CLANS ───
@@ -1444,14 +1444,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.16)",
+    backgroundColor: "rgba(246, 30, 77, 0.16)",
     borderWidth: 1,
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
   },
   clanJoinBtnText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── TUTORIAL ───
@@ -1465,8 +1465,8 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: "rgba(108, 92, 231, 0.2)",
-    color: "#6C5CE7",
+    backgroundColor: "rgba(246, 30, 77, 0.2)",
+    color: "#F61E4D",
     fontFamily: "Nunito-Black",
     fontSize: 12,
     textAlign: "center",
@@ -1598,7 +1598,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   comingSoonBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 12,

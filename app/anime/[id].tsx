@@ -211,6 +211,8 @@ export default function AnimeDetailScreen() {
   const [episodePage, setEpisodePage] = useState(0);
   const [episodeSearch, setEpisodeSearch] = useState("");
   const [isSynopsisExpanded, setIsSynopsisExpanded] = useState(false);
+  const [detailTab, setDetailTab] = useState<"episodes" | "related" | "comments">("episodes");
+  const [episodeViewMode, setEpisodeViewMode] = useState<"grid" | "list">("grid");
   const { width } = useWindowDimensions();
   const recommendations = useQuery({
     queryKey: ["recommendations", id],
@@ -461,48 +463,11 @@ export default function AnimeDetailScreen() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
-      {/* Top Floating App Bar */}
-      <View style={styles.topNav}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Kembali"
-          onPress={() => {
-            hapticLight();
-            router.back();
-          }}
-          style={({ pressed }) => [styles.iconBtn, pressed && styles.btnPressed]}
-        >
-          <AppIcon name="arrow-left" size={20} color="#FFFFFF" />
-        </Pressable>
-
-        <Text style={styles.navTitle} numberOfLines={1}>
-          {title}
-        </Text>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Bagikan Anime"
-          onPress={() => {
-            hapticLight();
-            const deepLink = `nimewave://anime/${id}`;
-            const webUrl = `nimewave://anime/${id}`;
-            Share.share({
-              title,
-              message: `Tonton ${title} di NimeWave\n${deepLink}`,
-              url: Platform.OS === "ios" ? deepLink : webUrl,
-            }).catch(() => {});
-          }}
-          style={({ pressed }) => [styles.iconBtn, pressed && styles.btnPressed]}
-        >
-          <AppIcon name="share-variant" size={18} color="#FFFFFF" />
-        </Pressable>
-      </View>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Banner Backdrop */}
+        {/* Full-bleed Top Backdrop + Floating Actions */}
         <View style={styles.backdropWrap}>
           {bannerUri ? (
             <Image
@@ -513,17 +478,46 @@ export default function AnimeDetailScreen() {
               cachePolicy="memory-disk"
             />
           ) : null}
-          {/* Gradient fade: top darkened → fully transparent in middle → solid bg at bottom */}
           <LinearGradient
             colors={[
-              "rgba(9,9,11,0.35)",
-              "rgba(9,9,11,0.0)",
-              "rgba(9,9,11,0.85)",
-              "rgba(9,9,11,1.0)",
+              "rgba(10,11,15,0.55)",
+              "rgba(10,11,15,0.08)",
+              "rgba(10,11,15,0.85)",
+              "#0A0B0F",
             ]}
-            locations={[0, 0.3, 0.72, 1]}
+            locations={[0, 0.32, 0.74, 1]}
             style={StyleSheet.absoluteFill}
           />
+          <View style={styles.floatingTopBar}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Kembali"
+              onPress={() => {
+                hapticLight();
+                router.back();
+              }}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.btnPressed]}
+            >
+              <AppIcon name="arrow-left" size={20} color="#FFFFFF" />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Bagikan"
+              onPress={() => {
+                hapticLight();
+                const deepLink = `nimewave://anime/${id}`;
+                Share.share({
+                  title,
+                  message: `Tonton ${title} di NimeWave\n${deepLink}`,
+                  url: deepLink,
+                }).catch(() => {});
+              }}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.btnPressed]}
+            >
+              <AppIcon name="share-variant" size={18} color="#FFFFFF" />
+            </Pressable>
+          </View>
         </View>
 
         {/* Hero Section (Poster + Anime Metadata) */}
@@ -600,9 +594,8 @@ export default function AnimeDetailScreen() {
           </View>
         </View>
 
-        {/* Buttons Row Matching Image 2: Dark Capsule Glass Pills (NO BLUE!) */}
-        <View style={styles.image2ButtonRow}>
-          {/* Main Play Button: ▶ Tonton Sekarang / Lanjutkan */}
+        {/* Primary Play CTA + Compact Icon-Action Strip */}
+        <View style={styles.detailActionBlock}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Tonton Sekarang"
@@ -612,17 +605,16 @@ export default function AnimeDetailScreen() {
               pressed && styles.btnPressed,
             ]}
           >
-            <AppIcon name="play" size={16} color="#FFFFFF" />
+            <AppIcon name="play" size={17} color="#FFFFFF" />
             <Text style={styles.capsuleBtnPrimaryText} numberOfLines={1}>
               {animeHistory.length
                 ? `Lanjut Ep ${displayedResume}`
-                : "Tonton Sekarang"}
+                : "Putar Sekarang"}
             </Text>
           </Pressable>
 
-          {/* Simpan / Bookmark & Notifikasi (khusus Anime ID) */}
-          {!isFilmMode ? (
-            <>
+          <View style={styles.quickActionGridRow}>
+            {!isFilmMode ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={isSaved ? "Tersimpan" : "Simpan"}
@@ -634,27 +626,33 @@ export default function AnimeDetailScreen() {
                   hapticSuccess();
                   bookmarks.toggle.mutate(data);
                 }}
-                style={({ pressed }) => [
-                  styles.capsuleBtnSecondary,
-                  isSaved && styles.capsuleBtnSaved,
-                  pressed && styles.btnPressed,
-                ]}
+                style={({ pressed }) => [styles.quickActionColBtn, pressed && styles.btnPressed]}
               >
                 <AppIcon
                   name={isSaved ? "bookmark" : "bookmark-outline"}
-                  size={16}
-                  color={isSaved ? "#F5C518" : "#FFFFFF"}
+                  size={20}
+                  color={isSaved ? "#F5C518" : "#F5F7FA"}
                 />
-                <Text
-                  style={[
-                    styles.capsuleBtnSecondaryText,
-                    isSaved && styles.capsuleBtnSavedText,
-                  ]}
-                >
-                  {isSaved ? "Tersimpan" : "Simpan"}
+                <Text style={[styles.quickActionLabel, isSaved && { color: "#F5C518" }]}>
+                  {isSaved ? "Tersimpan" : "Daftar"}
                 </Text>
               </Pressable>
+            ) : null}
 
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Unduhan"
+              onPress={() => {
+                hapticLight();
+                router.push("/downloads" as never);
+              }}
+              style={({ pressed }) => [styles.quickActionColBtn, pressed && styles.btnPressed]}
+            >
+              <AppIcon name="download-outline" size={20} color="#F5F7FA" />
+              <Text style={styles.quickActionLabel}>Unduh</Text>
+            </Pressable>
+
+            {!isFilmMode ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Notifikasi"
@@ -666,20 +664,35 @@ export default function AnimeDetailScreen() {
                   hapticLight();
                   notifyMe.toggle();
                 }}
-                style={({ pressed }) => [
-                  styles.capsuleBtnIconOnly,
-                  notifyMe.enabled && styles.capsuleBtnNotifyActive,
-                  pressed && styles.btnPressed,
-                ]}
+                style={({ pressed }) => [styles.quickActionColBtn, pressed && styles.btnPressed]}
               >
                 <AppIcon
                   name={notifyMe.enabled ? "bell" : "bell-outline"}
-                  size={18}
-                  color={notifyMe.enabled ? "#EF4444" : "#FFFFFF"}
+                  size={20}
+                  color={notifyMe.enabled ? "#F61E4D" : "#F5F7FA"}
                 />
+                <Text style={[styles.quickActionLabel, notifyMe.enabled && { color: "#F61E4D" }]}>
+                  {notifyMe.enabled ? "Aktif" : "Ingatkan"}
+                </Text>
               </Pressable>
-            </>
-          ) : null}
+            ) : null}
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Bagikan"
+              onPress={() => {
+                hapticLight();
+                Share.share({
+                  title,
+                  message: `Tonton ${title} di NimeWave\nnimewave://anime/${id}`,
+                }).catch(() => {});
+              }}
+              style={({ pressed }) => [styles.quickActionColBtn, pressed && styles.btnPressed]}
+            >
+              <AppIcon name="share-variant-outline" size={20} color="#F5F7FA" />
+              <Text style={styles.quickActionLabel}>Bagikan</Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* Airing Schedule countdown if ongoing */}
@@ -691,7 +704,7 @@ export default function AnimeDetailScreen() {
         {/* Watch Progress Alert banner */}
         {animeHistory.length ? (
           <View style={styles.historyAlertCard}>
-            <AppIcon name="history" size={16} color="#6C5CE7" />
+            <AppIcon name="history" size={16} color="#F61E4D" />
             <Text style={styles.historyAlertText}>
               Kamu terakhir menonton hingga Episode {displayedResume}.
             </Text>
@@ -731,7 +744,7 @@ export default function AnimeDetailScreen() {
               <AppIcon
                 name={isSynopsisExpanded ? "chevron-up" : "chevron-down"}
                 size={16}
-                color="#6C5CE7"
+                color="#F61E4D"
               />
             </Pressable>
           ) : null}
@@ -762,8 +775,58 @@ export default function AnimeDetailScreen() {
           ) : null}
         </View>
 
+        {/* Detail Segmented Tabs (Episode | Terkait | Komentar) */}
+        <View style={styles.detailTabsBar}>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: detailTab === "episodes" }}
+            onPress={() => {
+              hapticLight();
+              setDetailTab("episodes");
+            }}
+            style={styles.detailTabItem}
+          >
+            <Text style={[styles.detailTabText, detailTab === "episodes" && styles.detailTabTextActive]}>
+              {`Episode (${episodeRows.length || 0})`}
+            </Text>
+            {detailTab === "episodes" ? <View style={styles.detailTabLine} /> : null}
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: detailTab === "related" }}
+            onPress={() => {
+              hapticLight();
+              setDetailTab("related");
+            }}
+            style={styles.detailTabItem}
+          >
+            <Text style={[styles.detailTabText, detailTab === "related" && styles.detailTabTextActive]}>
+              {"Semesta & Terkait"}
+            </Text>
+            {detailTab === "related" ? <View style={styles.detailTabLine} /> : null}
+          </Pressable>
+
+          {!isFilmMode ? (
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: detailTab === "comments" }}
+              onPress={() => {
+                hapticLight();
+                setDetailTab("comments");
+              }}
+              style={styles.detailTabItem}
+            >
+              <Text style={[styles.detailTabText, detailTab === "comments" && styles.detailTabTextActive]}>
+                Komentar
+              </Text>
+              {detailTab === "comments" ? <View style={styles.detailTabLine} /> : null}
+            </Pressable>
+          ) : null}
+        </View>
+
         {/* Relationships / Semesta Terkait */}
-        {relationGroups.length ? (
+        {detailTab === "related" && relationGroups.length ? (
           <View style={styles.sectionCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardHeaderIndicator} />
@@ -864,7 +927,7 @@ export default function AnimeDetailScreen() {
         ) : null}
 
         {/* Recommendations / Rekomendasi Serupa */}
-        {recommendations.data?.length ? (
+        {detailTab === "related" && recommendations.data?.length ? (
           <View style={styles.sectionCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardHeaderIndicator} />
@@ -950,22 +1013,34 @@ export default function AnimeDetailScreen() {
         ) : null}
 
         {/* Episodes Section */}
+        {detailTab === "episodes" ? (
         <View style={styles.sectionCard}>
           <View style={styles.cardHeaderRow}>
             <View style={styles.cardHeaderIndicator} />
             <View style={{ flex: 1 }}>
               <Text style={styles.cardSectionTitle}>Daftar Episode</Text>
               <Text style={styles.cardSectionSubtitle}>
-                Pilih episode untuk ditonton
+                Pilih episode untuk diputar
               </Text>
             </View>
-            <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>
-                {(isFilmMode ? filmDetail.isPending : episodes.isPending)
-                  ? "…"
-                  : `${String(episodeRows.length).padStart(2, "0")} Ep`}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={episodeViewMode === "grid" ? "Ubah ke tampilan daftar" : "Ubah ke tampilan grid"}
+              onPress={() => {
+                hapticLight();
+                setEpisodeViewMode((m) => (m === "grid" ? "list" : "grid"));
+              }}
+              style={({ pressed }) => [styles.epViewModeBtn, pressed && styles.btnPressed]}
+            >
+              <AppIcon
+                name={episodeViewMode === "grid" ? "view-list-outline" : "view-grid-outline"}
+                size={15}
+                color="#F5F7FA"
+              />
+              <Text style={styles.epViewModeText}>
+                {episodeViewMode === "grid" ? "Daftar" : "Grid"}
               </Text>
-            </View>
+            </Pressable>
           </View>
 
           {/* Episode Search Bar */}
@@ -1089,7 +1164,49 @@ export default function AnimeDetailScreen() {
                 </View>
               ) : null}
 
-              {/* Episode Card Grid */}
+              {/* Numbered Grid Mode OR 16:9 Thumbnail List Mode */}
+              {episodeViewMode === "grid" ? (
+                <View style={styles.epNumberGrid}>
+                  {pagedEpisodeRows.map((episode) => {
+                    const seen = animeHistory.find(
+                      (entry) => entry.episode_number === episode.number
+                    );
+                    const isResume = displayedResume === episode.number && animeHistory.length > 0;
+                    const isFuture = !isFilmMode && isConfirmedFutureRelease({
+                      episodeNumber: episode.number,
+                      episodes: canonicalEpisodeRows,
+                      status: data.status,
+                      nextAiringEpisode: data.nextAiringEpisode,
+                      hasConfirmedEpisodeList: episodes.isSuccess && canonicalEpisodeRows.length > 0,
+                    });
+                    return (
+                      <Pressable
+                        key={episode.number}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Putar episode ${episode.number}`}
+                        onPress={() => openEpisode(episode.number)}
+                        style={({ pressed }) => [
+                          styles.epNumCell,
+                          isResume && styles.epNumCellActive,
+                          seen && !isResume && styles.epNumCellSeen,
+                          isFuture && { opacity: 0.55 },
+                          pressed && styles.btnPressed,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.epNumCellText,
+                            isResume && styles.epNumCellTextActive,
+                          ]}
+                        >
+                          {String(episode.number).padStart(2, "0")}
+                        </Text>
+                        {seen ? <View style={styles.epNumSeenDot} /> : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : (
               <View
                 style={[
                   styles.episodeCardList,
@@ -1200,7 +1317,7 @@ export default function AnimeDetailScreen() {
                           <View style={styles.episodeBadgeStatusRow}>
                             {isFuture ? (
                               <View style={styles.upcomingPill}>
-                                <AppIcon name="clock-outline" size={10} color="#6C5CE7" />
+                                <AppIcon name="clock-outline" size={10} color="#F61E4D" />
                                 <Text style={styles.upcomingPillText}>
                                   {airingLabel}
                                 </Text>
@@ -1272,12 +1389,14 @@ export default function AnimeDetailScreen() {
                   );
                 })}
               </View>
+              )}
             </>
           )}
         </View>
+        ) : null}
 
         {/* Community Comments */}
-        {!isFilmMode ? <AnimeComments animeId={id} /> : null}
+        {!isFilmMode && detailTab === "comments" ? <AnimeComments animeId={id} /> : null}
 
         {/* Space on bottom */}
         <View style={{ height: 40 }} />
@@ -1289,7 +1408,7 @@ export default function AnimeDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -1301,14 +1420,14 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.98 }],
   },
 
-  // ─── 1. TOP APP BAR ───
+  // ─── 1. FLOATING BACKDROP HEADER & FALLBACK NAV ───
   topNav: {
     height: 54,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 255, 255, 0.05)",
     zIndex: 10,
@@ -1320,13 +1439,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#FFFFFF",
   },
+  floatingTopBar: {
+    position: "absolute",
+    top: 12,
+    left: 16,
+    right: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    zIndex: 20,
+  },
   iconBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    backgroundColor: "rgba(10, 11, 15, 0.65)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: "rgba(255, 255, 255, 0.14)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1422,7 +1551,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#10B981",
   },
   statusDotDone: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   statusText: {
     fontFamily: "Nunito-Bold",
@@ -1480,9 +1609,9 @@ const styles = StyleSheet.create({
     color: "#CBD5E1",
   },
   hdBadge: {
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.45)",
+    borderColor: "rgba(246, 30, 77, 0.45)",
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1490,72 +1619,138 @@ const styles = StyleSheet.create({
   hdBadgeText: {
     fontFamily: "Nunito-Black",
     fontSize: 10,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     letterSpacing: 0.5,
   },
 
-  // ─── 5. IMAGE 2 MATCHING BUTTONS (DARK GLASS CAPSULE, NOT BLUE) ───
-  image2ButtonRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginTop: 6,
+  // ─── 5. ACTION BLOCK & ICON STRIP ───
+  detailActionBlock: {
+    gap: 14,
+    marginTop: 4,
   },
   capsuleBtnPrimary: {
-    flex: 1.8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.22)",
-    height: 44,
-    borderRadius: 22,
-    paddingHorizontal: 16,
+    backgroundColor: "#F61E4D",
+    height: 46,
+    borderRadius: 23,
+    paddingHorizontal: 20,
   },
   capsuleBtnPrimaryText: {
-    fontFamily: "Nunito-Bold",
-    fontSize: 14,
+    fontFamily: "Nunito-ExtraBold",
+    fontSize: 14.5,
     color: "#FFFFFF",
   },
-  capsuleBtnSecondary: {
+  quickActionGridRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.16)",
-    height: 44,
-    borderRadius: 22,
-    paddingHorizontal: 16,
+    justifyContent: "space-around",
+    paddingVertical: 4,
   },
-  capsuleBtnSaved: {
-    backgroundColor: "rgba(245, 197, 24, 0.15)",
-    borderColor: "rgba(245, 197, 24, 0.4)",
-  },
-  capsuleBtnSecondaryText: {
-    fontFamily: "Nunito-Bold",
-    fontSize: 13,
-    color: "#FFFFFF",
-  },
-  capsuleBtnSavedText: {
-    color: "#F5C518",
-  },
-  capsuleBtnIconOnly: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.16)",
+  quickActionColBtn: {
     alignItems: "center",
     justifyContent: "center",
+    gap: 4,
+    minWidth: 64,
+    paddingVertical: 4,
   },
-  capsuleBtnNotifyActive: {
-    backgroundColor: "rgba(239, 68, 68, 0.15)",
-    borderColor: "rgba(239, 68, 68, 0.4)",
+  quickActionLabel: {
+    fontFamily: "Nunito-SemiBold",
+    fontSize: 11,
+    color: "#A3AAB8",
+  },
+  detailTabsBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 22,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255, 255, 255, 0.08)",
+    paddingHorizontal: 2,
+  },
+  detailTabItem: {
+    paddingTop: 6,
+    paddingBottom: 10,
+    position: "relative",
+    alignItems: "center",
+  },
+  detailTabText: {
+    fontFamily: "Nunito-Bold",
+    fontSize: 13.5,
+    color: "#94A3B8",
+  },
+  detailTabTextActive: {
+    fontFamily: "Nunito-ExtraBold",
+    color: "#F5F7FA",
+  },
+  detailTabLine: {
+    position: "absolute",
+    bottom: 0,
+    left: 2,
+    right: 2,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "#F61E4D",
+  },
+  epViewModeBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    backgroundColor: "#1B1F2D",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.10)",
+  },
+  epViewModeText: {
+    fontFamily: "Nunito-Bold",
+    fontSize: 11,
+    color: "#F5F7FA",
+  },
+  epNumberGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  epNumCell: {
+    width: "18%",
+    minWidth: 54,
+    flexGrow: 1,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: "#1B1F2D",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  epNumCellActive: {
+    backgroundColor: "#F61E4D",
+    borderColor: "#F61E4D",
+  },
+  epNumCellSeen: {
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
+    borderColor: "rgba(246, 30, 77, 0.35)",
+  },
+  epNumCellText: {
+    fontFamily: "Nunito-ExtraBold",
+    fontSize: 13,
+    color: "#F5F7FA",
+  },
+  epNumCellTextActive: {
+    color: "#FFFFFF",
+  },
+  epNumSeenDot: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: "#10B981",
   },
 
   // ─── 6. HISTORY ALERT BANNER ───
@@ -1568,7 +1763,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.2)",
+    borderColor: "rgba(246, 30, 77, 0.2)",
   },
   historyAlertText: {
     flex: 1,
@@ -1643,7 +1838,7 @@ const styles = StyleSheet.create({
   synopsisToggleText: {
     fontFamily: "Nunito-Bold",
     fontSize: 13,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   genreList: {
     flexDirection: "row",
@@ -1990,7 +2185,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -2000,7 +2195,7 @@ const styles = StyleSheet.create({
   upcomingPillText: {
     fontFamily: "Nunito-Bold",
     fontSize: 10,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   thumbPlayIconWrapUpcoming: {
     backgroundColor: "rgba(15, 23, 42, 0.75)",

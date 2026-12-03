@@ -284,7 +284,7 @@ export default function NobarLobbyScreen() {
           }}
           style={({ pressed }) => [styles.createBtnTop, pressed && styles.btnPressed]}
         >
-          <AppIcon name="plus" size={15} color="#0B0C10" />
+          <AppIcon name="plus" size={15} color="#0A0B0F" />
           <Text style={styles.createBtnTopText}>Buat Room</Text>
         </Pressable>
       </View>
@@ -400,7 +400,7 @@ export default function NobarLobbyScreen() {
                 }}
                 style={styles.emptyActionBtn}
               >
-                <AppIcon name="plus" size={16} color="#0B0C10" />
+                <AppIcon name="plus" size={16} color="#0A0B0F" />
                 <Text style={styles.emptyActionBtnText}>Buat Room Sekarang</Text>
               </Pressable>
             </View>
@@ -765,10 +765,10 @@ export default function NobarLobbyScreen() {
                 style={[styles.submitCreateBtn, submittingRoom && { opacity: 0.6 }]}
               >
                 {submittingRoom ? (
-                  <ActivityIndicator size="small" color="#0B0C10" />
+                  <ActivityIndicator size="small" color="#0A0B0F" />
                 ) : (
                   <>
-                    <AppIcon name="play-circle" size={18} color="#0B0C10" />
+                    <AppIcon name="play-circle" size={18} color="#0A0B0F" />
                     <Text style={styles.submitCreateBtnText}>Mulai Room Nobar</Text>
                   </>
                 )}
@@ -838,7 +838,7 @@ export default function NobarLobbyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   btnPressed: {
     opacity: 0.75,
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
   createBtnTopText: {
     fontFamily: "Nunito-Black",
     fontSize: 11,
-    color: "#0B0C10",
+    color: "#0A0B0F",
     letterSpacing: 0.4,
   },
   // Controls Row: Search Bar (Sama dengan searchGlassBar LibraryView)
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     overflow: "hidden",
     position: "relative",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
@@ -1226,7 +1226,7 @@ const styles = StyleSheet.create({
   emptyActionBtnText: {
     fontFamily: "Nunito-Black",
     fontSize: 12,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
   // Modal Styles (Silver Glass)
   modalOverlay: {
@@ -1309,7 +1309,7 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   animeResultsList: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 6,
     marginTop: 6,
     maxHeight: 180,
@@ -1328,7 +1328,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 44,
     borderRadius: 4,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   animeResultInfo: {
     marginLeft: 10,
@@ -1492,7 +1492,7 @@ const styles = StyleSheet.create({
   submitCreateBtnText: {
     fontFamily: "Nunito-Black",
     fontSize: 13,
-    color: "#0B0C10",
+    color: "#0A0B0F",
     letterSpacing: 0.3,
   },
   // Password Prompt Card
@@ -1573,6 +1573,6 @@ const styles = StyleSheet.create({
   passwordJoinText: {
     fontFamily: "Nunito-Black",
     fontSize: 12,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
 });

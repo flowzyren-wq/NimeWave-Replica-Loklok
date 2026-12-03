@@ -20,7 +20,7 @@ export default function HistoryTab() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
 });
 

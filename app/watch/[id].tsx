@@ -84,7 +84,16 @@ import { SubtitleRenderer } from "@/components/subtitle-renderer";
 import { SleepTimerPill } from "@/components/sleep-timer";
 import { chrome } from "@/components/player/chrome-styles";
 import { parseSubtitle, detectSubtitleFormat, detectSubtitleFormatFromContent, findActiveCues, findIndonesianSubtitleTrack, type SubtitleCue } from "@/lib/subtitle-parser";
-import { loadSubtitlePreferences, clampSubtitleOffset, type SubtitlePreferences } from "@/lib/subtitle-preferences";
+import {
+  loadSubtitlePreferences,
+  saveSubtitlePreferences,
+  clampSubtitleOffset,
+  formatSubtitleOffset,
+  FONT_SIZE_PRESETS,
+  BG_OPACITY_PRESETS,
+  SUBTITLE_FONTS,
+  type SubtitlePreferences,
+} from "@/lib/subtitle-preferences";
 import { loadPlaybackSettings, savePlaybackSetting } from "@/lib/user-settings";
 import { resolveNextEpisode, resolvePrevEpisode } from "@/lib/up-next";
 import { t } from "@/lib/i18n";
@@ -281,7 +290,7 @@ export default function WatchScreen() {
   const [fillMode, setFillMode] = useState<"contain" | "cover">("contain");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [showControls, setShowControls] = useState(true);
-  type ActivePanel = "settings" | "speed" | "server" | "chapters" | "source" | "quality" | "download" | "language" | null;
+  type ActivePanel = "settings" | "speed" | "server" | "chapters" | "source" | "quality" | "download" | "language" | "subtitle" | "episodes" | null;
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const [manualFullscreen, setManualFullscreen] = useState(false);
   const [episodeSearch, setEpisodeSearch] = useState("");
@@ -307,6 +316,10 @@ export default function WatchScreen() {
   const [gesturesEnabled, setGesturesEnabled] = useState(true);
   const [skipIntroEnabled, setSkipIntroEnabled] = useState(true);
   const [configuredIntroDuration, setConfiguredIntroDuration] = useState(85);
+
+  const updateSubtitlePref = useCallback((patch: Partial<SubtitlePreferences>) => {
+    void saveSubtitlePreferences(patch).then((updated) => setSubtitlePrefs(updated)).catch(() => {});
+  }, []);
 
   const handleShare = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -2764,9 +2777,21 @@ export default function WatchScreen() {
             </Pressable>
             <Text style={styles.playerTitle} numberOfLines={1} ellipsizeMode="tail">{`${title} - Episode ${episode}`}</Text>
             <View style={styles.topRightRow}>
-              <Pressable onPress={() => setActivePanel("speed")} accessibilityRole="button" accessibilityLabel="Playback speed" style={styles.iconButton} hitSlop={8}>
-                <Speedometer size={18} color="#FFF" weight="bold" />
+              <Pressable onPress={() => setActivePanel(activePanel === "settings" ? null : "settings")} accessibilityRole="button" accessibilityLabel="Video quality" style={[styles.topOverlayChip, activePanel === "settings" && styles.iconButtonActive]} hitSlop={6}>
+                <Text style={styles.topOverlayChipText}>{displayedQuality || "Auto"}</Text>
               </Pressable>
+              <Pressable onPress={() => setActivePanel(activePanel === "subtitle" ? null : "subtitle")} accessibilityRole="button" accessibilityLabel="Subtitle settings" style={[styles.topOverlayChip, activePanel === "subtitle" && styles.iconButtonActive]} hitSlop={6}>
+                <Subtitles size={13} color={activePanel === "subtitle" ? nothing.red : "#FFF"} weight="bold" />
+                <Text style={[styles.topOverlayChipText, activePanel === "subtitle" && { color: nothing.red }]}>CC</Text>
+              </Pressable>
+              <Pressable onPress={() => setActivePanel(activePanel === "speed" ? null : "speed")} accessibilityRole="button" accessibilityLabel="Playback speed" style={styles.topOverlayChip} hitSlop={6}>
+                <Text style={styles.topOverlayChipText}>{`${speed}x`}</Text>
+              </Pressable>
+              {filteredEpisodes.length > 0 ? (
+                <Pressable onPress={() => setActivePanel(activePanel === "episodes" ? null : "episodes")} accessibilityRole="button" accessibilityLabel="Episode list" style={[styles.topOverlayChip, activePanel === "episodes" && styles.iconButtonActive]} hitSlop={6}>
+                  <Text style={[styles.topOverlayChipText, activePanel === "episodes" && { color: nothing.red }]}>{`Ep ${episode}`}</Text>
+                </Pressable>
+              ) : null}
               <Pressable onPress={() => setActivePanel(activePanel === "settings" ? null : "settings")} accessibilityRole="button" accessibilityLabel="Settings" style={[styles.iconButton, activePanel === "settings" && styles.iconButtonActive]} hitSlop={8}>
                 <Gear size={18} color={activePanel === "settings" ? nothing.red : "#FFF"} weight="bold" />
               </Pressable>
@@ -3023,6 +3048,109 @@ export default function WatchScreen() {
         </ScrollView>
       </View> : null}
 
+      {/* ── Overlay Episode Drawer (ideal for fullscreen switching) ── */}
+      {activePanel === "episodes" && !playerLocked ? <View style={ps.settingsOverlay}>
+        <View style={ps.settingsHeader}>
+          <Text style={ps.settingsHeaderText}>{`Episode (${filteredEpisodes.length})`}</Text>
+          <Pressable onPress={() => setActivePanel(null)} accessibilityRole="button" accessibilityLabel="Close episode drawer" hitSlop={8}>
+            <X size={15} color="#FFF" weight="bold" />
+          </Pressable>
+        </View>
+        <ScrollView contentContainerStyle={ps.overlayEpisodeWrap} showsVerticalScrollIndicator={false}>
+          <View style={ps.overlayEpGrid}>
+            {filteredEpisodes.map((ep) => {
+              const active = ep.number === episode;
+              const seen = Boolean(episodeProgressMap[ep.number]);
+              return (
+                <Pressable
+                  key={ep.number}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Episode ${ep.number}`}
+                  onPress={() => {
+                    setActivePanel(null);
+                    goToEpisode(ep.number);
+                  }}
+                  style={[ps.overlayEpCell, active && ps.overlayEpCellActive, seen && !active && ps.overlayEpCellSeen]}
+                >
+                  <Text style={[ps.overlayEpText, active && ps.overlayEpTextActive]}>
+                    {String(ep.number).padStart(2, "0")}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </ScrollView>
+      </View> : null}
+
+      {/* ── Overlay Subtitle Styling & Sync Panel ── */}
+      {activePanel === "subtitle" && !playerLocked ? <View style={ps.settingsOverlay}>
+        <View style={ps.settingsHeader}>
+          <Text style={ps.settingsHeaderText}>Subtitle &amp; Sinkronisasi</Text>
+          <Pressable onPress={() => setActivePanel(null)} accessibilityRole="button" accessibilityLabel="Close subtitle settings" hitSlop={8}>
+            <X size={15} color="#FFF" weight="bold" />
+          </Pressable>
+        </View>
+        <ScrollView contentContainerStyle={ps.settingsContent} showsVerticalScrollIndicator={false}>
+          <Text style={ps.sectionLabel}>UKURAN TEKS</Text>
+          <View style={ps.chipRow}>
+            {FONT_SIZE_PRESETS.map((sz) => {
+              const selected = (subtitlePrefs?.fontSize ?? 14) === sz;
+              return (
+                <Pressable key={sz} onPress={() => updateSubtitlePref({ fontSize: sz })} style={[ps.chip, selected && ps.chipActive]}>
+                  <Text style={[ps.chipText, selected && ps.chipTextActive]}>{`${sz}`}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={ps.sectionLabel}>LATAR BELAKANG</Text>
+          <View style={ps.chipRow}>
+            {BG_OPACITY_PRESETS.map((op) => {
+              const selected = Math.abs((subtitlePrefs?.bgOpacity ?? 0.55) - op) < 0.05;
+              return (
+                <Pressable key={op} onPress={() => updateSubtitlePref({ bgOpacity: op })} style={[ps.chip, selected && ps.chipActive]}>
+                  <Text style={[ps.chipText, selected && ps.chipTextActive]}>{`${Math.round(op * 100)}%`}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={ps.sectionLabel}>FONT</Text>
+          <View style={ps.chipRow}>
+            {SUBTITLE_FONTS.map((f) => {
+              const selected = (subtitlePrefs?.fontFamily ?? "default") === f.id;
+              return (
+                <Pressable key={f.id} onPress={() => updateSubtitlePref({ fontFamily: f.id })} style={[ps.chip, selected && ps.chipActive]}>
+                  <Text style={[ps.chipText, selected && ps.chipTextActive]}>{f.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={ps.sectionLabel}>SINKRONISASI WAKTU</Text>
+          <View style={[ps.chipRow, { alignItems: "center" }]}>
+            <Pressable onPress={() => updateSubtitlePref({ timeOffset: clampSubtitleOffset((subtitlePrefs?.timeOffset ?? 0) - 0.5) })} style={ps.chip}>
+              <Text style={ps.chipText}>-0.5s</Text>
+            </Pressable>
+            <Pressable onPress={() => updateSubtitlePref({ timeOffset: clampSubtitleOffset((subtitlePrefs?.timeOffset ?? 0) - 0.1) })} style={ps.chip}>
+              <Text style={ps.chipText}>-0.1s</Text>
+            </Pressable>
+            <View style={ps.offsetValue}>
+              <Text style={ps.offsetValueText}>{formatSubtitleOffset(subtitlePrefs?.timeOffset ?? 0)}</Text>
+            </View>
+            <Pressable onPress={() => updateSubtitlePref({ timeOffset: clampSubtitleOffset((subtitlePrefs?.timeOffset ?? 0) + 0.1) })} style={ps.chip}>
+              <Text style={ps.chipText}>+0.1s</Text>
+            </Pressable>
+            <Pressable onPress={() => updateSubtitlePref({ timeOffset: clampSubtitleOffset((subtitlePrefs?.timeOffset ?? 0) + 0.5) })} style={ps.chip}>
+              <Text style={ps.chipText}>+0.5s</Text>
+            </Pressable>
+          </View>
+          <Pressable onPress={() => updateSubtitlePref({ timeOffset: 0 })} style={[ps.chip, { marginTop: 6, alignSelf: "flex-start" }]}>
+            <Text style={ps.chipText}>Reset 0.0s</Text>
+          </Pressable>
+        </ScrollView>
+      </View> : null}
+
       {source && sleepRemaining && !playerLocked ? <SleepTimerPill remaining={sleepRemaining} onPress={() => setActivePanel("settings")} /> : null}
     </View>
 
@@ -3082,6 +3210,16 @@ export default function WatchScreen() {
             ) : null}
           </Pressable>
         ) : null}
+
+        {/* Subtitle Appearance & Sync Button */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setActivePanel("subtitle")}
+          style={[styles.actionPill, activePanel === "subtitle" && styles.actionPillActive]}
+        >
+          <Subtitles size={15} color="#FFFFFF" weight="bold" />
+          <Text style={styles.actionPillText}>Subtitle</Text>
+        </Pressable>
 
         {/* Like */}
         <Pressable
@@ -3385,7 +3523,7 @@ const ps = StyleSheet.create({
   settingsHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.06)" },
   settingsHeaderText: { color: "#FFF", fontSize: 11, fontWeight: "800", letterSpacing: 0.3 },
   settingsContent: { padding: 8, paddingBottom: 10, gap: 1 },
-  sectionLabel: { color: "#6C5CE7", fontSize: 9, fontWeight: "800", letterSpacing: 0.8, marginTop: 6, marginBottom: 2, textTransform: "uppercase" },
+  sectionLabel: { color: "#F61E4D", fontSize: 9, fontWeight: "800", letterSpacing: 0.8, marginTop: 6, marginBottom: 2, textTransform: "uppercase" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 2 },
   chip: { minHeight: 26, paddingHorizontal: 8, borderRadius: 3, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   chipActive: { backgroundColor: nothing.red, borderColor: nothing.red },
@@ -3399,7 +3537,14 @@ const ps = StyleSheet.create({
   offsetValue: { minHeight: 26, paddingHorizontal: 10, borderRadius: 3, borderWidth: 1, borderColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
   offsetValueText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800", fontVariant: ["tabular-nums"], letterSpacing: 0.3 },
   reportButton: { minHeight: 30, marginTop: 10, borderRadius: 3, borderWidth: 1, borderColor: "rgba(255,77,77,0.55)", alignItems: "center", justifyContent: "center" },
-  reportButtonText: { color: "#6C5CE7", fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
+  reportButtonText: { color: "#F61E4D", fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
+  overlayEpisodeWrap: { padding: 8, paddingBottom: 14 },
+  overlayEpGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  overlayEpCell: { width: "22%", minWidth: 42, height: 32, borderRadius: 6, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" },
+  overlayEpCellActive: { backgroundColor: "#F61E4D", borderColor: "#F61E4D" },
+  overlayEpCellSeen: { backgroundColor: "rgba(246,30,77,0.14)", borderColor: "rgba(246,30,77,0.38)" },
+  overlayEpText: { color: "rgba(255,255,255,0.85)", fontSize: 11, fontWeight: "800" },
+  overlayEpTextActive: { color: "#FFFFFF" },
 });
 
 const styles = StyleSheet.create({
@@ -3426,7 +3571,7 @@ const styles = StyleSheet.create({
   embedBottomLabel: { color: "rgba(255,255,255,0.75)", fontSize: 11, fontWeight: "700", letterSpacing: 0.3 },
   miniProgress: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, backgroundColor: "rgba(255,255,255,0.22)", zIndex: 2 },
   miniProgressBuffered: { position: "absolute", top: 0, left: 0, bottom: 0, backgroundColor: "rgba(255,255,255,0.35)" },
-  miniProgressPlayed: { position: "absolute", top: 0, left: 0, bottom: 0, backgroundColor: "#6C5CE7" },
+  miniProgressPlayed: { position: "absolute", top: 0, left: 0, bottom: 0, backgroundColor: "#F61E4D" },
   statusToast: { position: "absolute", bottom: 28, alignSelf: "center", zIndex: 14, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.82)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   statusToastText: { color: "#FFF", fontSize: 11, fontWeight: "600", letterSpacing: 0.2 },
   subtitleWrapper: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", alignItems: "center", paddingBottom: 68, zIndex: 1 },
@@ -3442,7 +3587,9 @@ const styles = StyleSheet.create({
   scrimBottomSoft: { position: "absolute", bottom: 0, left: 0, right: 0, height: 110, backgroundColor: "rgba(0,0,0,0.10)" },
   topBar: { flexDirection: "row", alignItems: "center", flexWrap: "nowrap", width: "100%" },
   playerTitle: { flex: 1, flexShrink: 1, color: "#FFF", fontSize: 13, fontWeight: "600", marginLeft: 8, marginRight: 6 },
-  topRightRow: { flexDirection: "row", alignItems: "center", gap: 2, flexShrink: 0 },
+  topRightRow: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 0 },
+  topOverlayChip: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, height: 26, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.45)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
+  topOverlayChipText: { color: "#FFF", fontSize: 10, fontWeight: "800" },
   iconButton: { width: 30, height: 30, padding: 2, justifyContent: "center", alignItems: "center", flexShrink: 0 },
   iconButtonActive: { backgroundColor: "rgba(255,77,77,0.15)", borderRadius: 4 },
   orientationBadge: { backgroundColor: "rgba(255,77,77,0.85)", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 3 },
@@ -3567,7 +3714,7 @@ const styles = StyleSheet.create({
   actionPillsRail: { flexDirection: "row", gap: 8, paddingVertical: 2 },
   actionPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#1A1D24", borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.08)", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   actionPillActive: { backgroundColor: "rgba(239, 68, 68, 0.15)", borderColor: "rgba(239, 68, 68, 0.4)" },
-  actionPillServer: { backgroundColor: "rgba(108, 92, 231, 0.1)", borderColor: "rgba(108, 92, 231, 0.25)" },
+  actionPillServer: { backgroundColor: "rgba(246, 30, 77, 0.1)", borderColor: "rgba(246, 30, 77, 0.25)" },
   actionPillLang: { backgroundColor: "rgba(167, 139, 250, 0.1)", borderColor: "rgba(167, 139, 250, 0.25)" },
   actionPillText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   actionPillTextLiked: { color: "#EF4444" },
@@ -3595,16 +3742,16 @@ const styles = StyleSheet.create({
   reportPillText: { color: "#000000", fontSize: 12, fontWeight: "800" },
   animeDescText: { color: "#CBD5E1", fontSize: 13, lineHeight: 19 },
   descToggleBtn: { alignSelf: "flex-start", marginTop: -4 },
-  descToggleText: { color: "#6C5CE7", fontSize: 12, fontWeight: "700" },
+  descToggleText: { color: "#F61E4D", fontSize: 12, fontWeight: "700" },
   crystalBannerCard: { paddingVertical: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   crystalBannerLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   crystalIconImg: { width: 44, height: 44 },
   crystalTextCol: { flex: 1, gap: 2 },
   crystalTag: { flexDirection: "row", alignItems: "center" },
-  crystalTagText: { color: "#6C5CE7", fontSize: 9, fontWeight: "900", letterSpacing: 0.6 },
+  crystalTagText: { color: "#F61E4D", fontSize: 9, fontWeight: "900", letterSpacing: 0.6 },
   crystalTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
   crystalDesc: { color: "#94A3B8", fontSize: 11, lineHeight: 15 },
-  crystalBtn: { backgroundColor: "#6C5CE7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  crystalBtn: { backgroundColor: "#F61E4D", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
   crystalBtnText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   episodeSectionCard: { backgroundColor: "#16181F", borderRadius: 16, padding: 14, gap: 12, borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.06)" },
   episodeHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

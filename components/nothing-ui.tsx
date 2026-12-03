@@ -5,15 +5,15 @@ import { AppIcon } from "@/components/app-icon";
 import { useTheme, lightColors, darkColors } from "@/providers/theme-provider";
 
 export const nothing = {
-  black: "#0B0C10",
-  surface: "#151822",
-  raised: "#1B1F2B",
-  line: "#272C3B",
+  black: "#0A0B0F",
+  surface: "#131620",
+  raised: "#1B1F2D",
+  line: "#242938",
   white: "#F5F7FA",
   muted: "#A3AAB8",
   dim: "#6B7280",
-  red: "#6C5CE7",
-  pink: "#6C5CE7",
+  red: "#F61E4D",
+  pink: "#F61E4D",
   green: "#10B981",
   font: "SpaceGrotesk-Regular",
   fontMedium: "SpaceGrotesk-Medium",

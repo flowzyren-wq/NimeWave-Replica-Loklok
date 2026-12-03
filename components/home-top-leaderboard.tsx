@@ -216,7 +216,7 @@ export function HomeTopLeaderboard() {
       {/* Body: Podium or Empty */}
       {isLoading ? (
         <View style={styles.loadingBox}>
-          <ActivityIndicator size="small" color="#6C5CE7" />
+          <ActivityIndicator size="small" color="#F61E4D" />
         </View>
       ) : top3.length === 0 ? (
         <View style={styles.emptyBox}>
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   cardContainer: {
     width: "100%",
     borderRadius: 20,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
     padding: 14,
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   },
   seeAllText: {
     fontFamily: "Nunito-Bold",
-    color: "#7E70F0",
+    color: "#FF4D73",
     fontSize: 11,
   },
 

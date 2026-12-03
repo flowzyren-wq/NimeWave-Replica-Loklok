@@ -184,7 +184,7 @@ const TimelineScheduleRow = memo(function TimelineScheduleRow({
           <AppIcon
             name={notify.enabled ? "bell" : "bell-outline"}
             size={16}
-            color={notify.enabled ? "#6C5CE7" : "rgba(255, 255, 255, 0.45)"}
+            color={notify.enabled ? "#F61E4D" : "rgba(255, 255, 255, 0.45)"}
           />
         </Pressable>
       </Pressable>
@@ -356,7 +356,7 @@ export default function ScheduleScreen() {
             <RefreshControl
               refreshing={schedule.isFetching && !schedule.isPending}
               onRefresh={() => void schedule.refetch()}
-              tintColor="#6C5CE7"
+              tintColor="#F61E4D"
             />
           }
           renderItem={({ item, index }) => (
@@ -389,7 +389,7 @@ export default function ScheduleScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   btnPressed: {
     opacity: 0.82,
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 98,
     borderRadius: 12,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
@@ -605,8 +605,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
   bellBtnActive: {
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
-    borderColor: "rgba(108, 92, 231, 0.4)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
+    borderColor: "rgba(246, 30, 77, 0.4)",
   },
 
   // ─── FLOATING NEXT DAY BUTTON ───

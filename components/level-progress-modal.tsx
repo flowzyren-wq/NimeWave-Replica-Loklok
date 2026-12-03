@@ -147,7 +147,7 @@ export const LevelProgressModal = memo(function LevelProgressModal({
                   styles.progressBarFillOuter,
                   {
                     width: `${Math.max(4, Math.min(100, levelInfo.progressPercent))}%`,
-                    backgroundColor: currentTier.color || "#6C5CE7",
+                    backgroundColor: currentTier.color || "#F61E4D",
                   },
                 ]}
               />
@@ -245,7 +245,7 @@ export const LevelProgressModal = memo(function LevelProgressModal({
                         </View>
                       ) : isActive ? (
                         <View style={styles.activeBadge}>
-                          <AppIcon name="check" size={11} color="#151822" />
+                          <AppIcon name="check" size={11} color="#131620" />
                         </View>
                       ) : (
                         <View style={styles.lockedBadge}>
@@ -266,7 +266,7 @@ export const LevelProgressModal = memo(function LevelProgressModal({
             >
               {xpHistoryQuery.isPending ? (
                 <View style={styles.historyLoadingWrap}>
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                   <Text style={styles.historyEmptyText}>Memuat riwayat EXP...</Text>
                 </View>
               ) : !xpHistoryQuery.data?.length ? (
@@ -301,7 +301,7 @@ export const LevelProgressModal = memo(function LevelProgressModal({
                               : "arrow-up"
                           }
                           size={15}
-                          color={isPositive ? "#6C5CE7" : "#EF4444"}
+                          color={isPositive ? "#F61E4D" : "#EF4444"}
                         />
                       </View>
 
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 340,
     maxHeight: "78%",
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 20,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.08)",
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   },
   progressBarTrackOuter: {
     height: 5,
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderRadius: 3,
     marginVertical: 6,
     overflow: "hidden",
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   progressPercentLabel: {
     fontSize: 10,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   tabRow: {
     flexDirection: "row",
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
     width: 17,
     height: 17,
     borderRadius: 8.5,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   historyXpBadge: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   footer: {
     marginTop: 10,

@@ -251,7 +251,7 @@ const LeaderRow = React.memo(function LeaderRow({
           <AppIcon
             name={isSpecial ? "check-decagram" : "check-circle"}
             size={13}
-            color={isSpecial ? "#EF4444" : "#6C5CE7"}
+            color={isSpecial ? "#EF4444" : "#F61E4D"}
           />
           {cleanMemberNum != null && (
             <Text style={styles.rowMember}>{cleanMemberNum}</Text>
@@ -529,7 +529,7 @@ export default function LeaderboardScreen() {
       {isLoading ? (
         <ActivityIndicator
           size="large"
-          color="#6C5CE7"
+          color="#F61E4D"
           style={{ marginTop: 60 }}
         />
       ) : entries.length === 0 ? (
@@ -561,7 +561,7 @@ export default function LeaderboardScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={handleRefresh}
-              tintColor="#6C5CE7"
+              tintColor="#F61E4D"
             />
           }
           ListHeaderComponent={
@@ -642,7 +642,7 @@ export default function LeaderboardScreen() {
                       <AppIcon
                         name={seSpecial ? "check-decagram" : "check-circle"}
                         size={14}
-                        color={seSpecial ? "#EF4444" : "#6C5CE7"}
+                        color={seSpecial ? "#EF4444" : "#F61E4D"}
                       />
                     </View>
                     <View style={styles.sheetBadgesRow}>
@@ -698,7 +698,7 @@ export default function LeaderboardScreen() {
                   style={({ pressed }) => [styles.sheetActionRow, pressed && { opacity: 0.7 }]}
                 >
                   {actionLoading ? (
-                    <ActivityIndicator size="small" color="#6C5CE7" />
+                    <ActivityIndicator size="small" color="#F61E4D" />
                   ) : friendStatus === "accepted" ? (
                     <>
                       <AppIcon name="trash-can-outline" size={20} color="#F87171" />
@@ -722,8 +722,8 @@ export default function LeaderboardScreen() {
                     </>
                   ) : (
                     <>
-                      <AppIcon name="account-plus" size={20} color="#6C5CE7" />
-                      <Text style={[styles.sheetActionText, { color: "#6C5CE7" }]}>
+                      <AppIcon name="account-plus" size={20} color="#F61E4D" />
+                      <Text style={[styles.sheetActionText, { color: "#F61E4D" }]}>
                         Tambah Teman
                       </Text>
                     </>
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: {
     backgroundColor: "rgba(56,189,248,0.18)",
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
   },
   tabText: {
     fontSize: 13,
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   tabTextActive: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // Period date
@@ -1079,7 +1079,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   bottomSheetCard: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: 12,

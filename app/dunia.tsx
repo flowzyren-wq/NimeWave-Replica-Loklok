@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   progressBarFill: {
     height: "100%",
     borderRadius: 4,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   progressTextRow: {
     width: "100%",
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
   progressPercentText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   syncCard: {
     flexDirection: "row",
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   retryBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 12,

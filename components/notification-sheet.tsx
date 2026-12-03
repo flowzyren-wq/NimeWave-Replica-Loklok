@@ -267,7 +267,7 @@ export function NotificationSheet({
             {filter === "gifts" ? (
               loadingGifts ? (
                 <View style={styles.empty}>
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                   <Text style={styles.emptyText}>Memuat kotak hadiah...</Text>
                 </View>
               ) : gifts.length === 0 ? (
@@ -395,7 +395,7 @@ export function NotificationSheet({
               style={styles.viewAllFooterBtn}
             >
               <Text style={styles.viewAllFooterText}>Lihat Semua Notifikasi di Library</Text>
-              <AppIcon name="chevron-right" size={15} color="#6C5CE7" />
+              <AppIcon name="chevron-right" size={15} color="#F61E4D" />
             </Pressable>
           </View>
         </View>
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.03)",
   },
   filterActive: {
-    borderColor: "#6C5CE7",
+    borderColor: "#F61E4D",
     backgroundColor: "rgba(56,189,248,0.12)",
   },
   filterGiftActive: {
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   filterGiftTextActive: { color: "#FDE68A" },
   markAllBtn: { marginLeft: "auto", paddingHorizontal: 8, paddingVertical: 4 },
   markAllText: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 0.5,
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   viewAllFooterText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   unclaimedGiftBanner: {
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   rowDot: { width: 14, paddingTop: 6, alignItems: "center" },
-  unreadDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#6C5CE7" },
+  unreadDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#F61E4D" },
   rowBody: { flex: 1, gap: 3 },
   notifTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   rowMessage: { color: "#CBD5E1", fontSize: 13, lineHeight: 17 },

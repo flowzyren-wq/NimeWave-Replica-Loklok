@@ -210,7 +210,7 @@ export default function ConnectionsScreen() {
             }}
             style={({ pressed }) => [styles.headerBtn, pressed && styles.btnPressed]}
           >
-            <AppIcon name="forum" size={21} color="#6C5CE7" />
+            <AppIcon name="forum" size={21} color="#F61E4D" />
           </Pressable>
 
           {/* Info Modal Button */}
@@ -317,7 +317,7 @@ export default function ConnectionsScreen() {
       {/* ─── 3. CONTENT AREA ─── */}
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#6C5CE7" />
+          <ActivityIndicator size="large" color="#F61E4D" />
           <Text style={styles.loadingText}>Menghubungkan jaringan teman...</Text>
         </View>
       ) : activeTab === "teman" ? (
@@ -325,7 +325,7 @@ export default function ConnectionsScreen() {
         <FlatList
           data={filteredFriends}
           keyExtractor={(item) => item.id}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6C5CE7" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F61E4D" />}
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => {
             const tierInfo = getTierForLevel(item.level || 1);
@@ -397,7 +397,7 @@ export default function ConnectionsScreen() {
                   }}
                   style={({ pressed }) => [styles.chatIconBtn, pressed && styles.btnPressed]}
                 >
-                  <AppIcon name="comment-text" size={22} color="#6C5CE7" />
+                  <AppIcon name="comment-text" size={22} color="#F61E4D" />
                 </Pressable>
               </Pressable>
             );
@@ -417,7 +417,7 @@ export default function ConnectionsScreen() {
         <FlatList
           data={requests}
           keyExtractor={(item) => item.id}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6C5CE7" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F61E4D" />}
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => {
             const tierInfo = getTierForLevel(item.level || 1);
@@ -511,7 +511,7 @@ export default function ConnectionsScreen() {
         }}
         style={({ pressed }) => [styles.floatingCameraBtn, pressed && styles.btnPressed]}
       >
-        <AppIcon name="account-plus" size={20} color="#6C5CE7" />
+        <AppIcon name="account-plus" size={20} color="#F61E4D" />
       </Pressable>
 
       {/* ─── 5. MODAL: INFO CHAT PRIVATE ─── */}
@@ -664,7 +664,7 @@ export default function ConnectionsScreen() {
             ListEmptyComponent={
               searching ? (
                 <View style={styles.emptyWrap}>
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                   <Text style={styles.emptySubtitle}>Mencari pengguna...</Text>
                 </View>
               ) : hasSearched && searchQuery.trim().length > 0 ? (
@@ -724,7 +724,7 @@ export default function ConnectionsScreen() {
                       <AppIcon
                         name={sfSpecial ? "check-decagram" : "check-circle"}
                         size={14}
-                        color={sfSpecial ? "#EF4444" : "#6C5CE7"}
+                        color={sfSpecial ? "#EF4444" : "#F61E4D"}
                       />
                     </View>
                     <View style={styles.badgesRow}>
@@ -815,7 +815,7 @@ export default function ConnectionsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   btnPressed: {
     opacity: 0.8,
@@ -861,7 +861,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -1111,9 +1111,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.4)",
+    borderColor: "rgba(246, 30, 77, 0.4)",
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#000",
@@ -1160,13 +1160,13 @@ const styles = StyleSheet.create({
   infoModalBtnText: {
     fontFamily: "Nunito-Bold",
     fontSize: 13.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── CARI TEMAN MODAL SCREEN ───
   searchModalContainer: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
   },
   searchModalHeader: {
     flexDirection: "row",
@@ -1184,7 +1184,7 @@ const styles = StyleSheet.create({
   },
   searchModalInputWrap: {
     flex: 1,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 24,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -1279,9 +1279,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   ownAccountBadge: {
-    backgroundColor: "rgba(108, 92, 231, 0.15)",
+    backgroundColor: "rgba(246, 30, 77, 0.15)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
@@ -1289,7 +1289,7 @@ const styles = StyleSheet.create({
   ownAccountText: {
     fontFamily: "Nunito-Bold",
     fontSize: 11,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
 
   // ─── BOTTOM SHEET MODAL (PERSIS SCREENSHOT 2) ───
@@ -1299,7 +1299,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   bottomSheetCard: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: 12,

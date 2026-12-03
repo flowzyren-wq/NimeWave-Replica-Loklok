@@ -108,7 +108,7 @@ export const ExpPopupToast = memo(function ExpPopupToast({
         {/* ─── 1. BARIS ATAS: IKON PANAH NAIK + JUMLAH EXP ─── */}
         <View style={styles.topRow}>
           <View style={styles.arrowCircle}>
-            <AppIcon name="arrow-up" size={20} color="#6C5CE7" />
+            <AppIcon name="arrow-up" size={20} color="#F61E4D" />
           </View>
           <View style={styles.expTitleRow}>
             <Text style={styles.expValue}>+{data.totalXp}</Text>
@@ -124,11 +124,11 @@ export const ExpPopupToast = memo(function ExpPopupToast({
             <Text style={styles.detailValue}>+{data.baseXp}xp</Text>
           </View>
 
-          {/* Premium / VIP Bonus EXP */}
+          {/* Bonus EXP */}
           {bonusXp > 0 || data.isVip ? (
             <View style={[styles.detailRow, { marginTop: 6 }]}>
               <View style={styles.premiumLabelWrap}>
-                <Text style={styles.detailLabel}>Premium</Text>
+                <Text style={styles.detailLabel}>Bonus EXP</Text>
                 <Text style={styles.premiumPercent}>(+50%)</Text>
               </View>
               <Text style={styles.detailValue}>+{bonusXp}xp</Text>
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     elevation: 999,
   },
   container: {
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   expValue: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#6C5CE7",
+    color: "#F61E4D",
     letterSpacing: 0.2,
   },
   expUnit: {
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   premiumPercent: {
-    color: "#6C5CE7",
+    color: "#F61E4D",
     fontSize: 12,
     fontWeight: "600",
   },
@@ -292,14 +292,14 @@ const styles = StyleSheet.create({
   },
   progressBarTrack: {
     height: 5,
-    backgroundColor: "#1B1F2B",
+    backgroundColor: "#1B1F2D",
     borderRadius: 3,
     marginTop: 8,
     overflow: "hidden",
   },
   progressBarFill: {
     height: "100%",
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderRadius: 3,
   },
 });

@@ -274,7 +274,7 @@ export function AppUpdatePrompt() {
           {changelog.length > 0 && (
             <View style={styles.changelogSection}>
               <View style={styles.sectionHeaderRow}>
-                <AppIcon name="format-list-bulleted" size={14} color="#6C5CE7" />
+                <AppIcon name="format-list-bulleted" size={14} color="#F61E4D" />
                 <Text style={styles.sectionLabel}>CATATAN PEMBARUAN</Text>
               </View>
 
@@ -302,7 +302,7 @@ export function AppUpdatePrompt() {
           {/* ── Mandatory notice ── */}
           {release.mandatory && (
             <View style={styles.mandatoryRow}>
-              <AppIcon name="alert-circle-outline" size={15} color="#6C5CE7" />
+              <AppIcon name="alert-circle-outline" size={15} color="#F61E4D" />
               <Text style={styles.mandatoryText}>
                 Pembaruan ini wajib dipasang untuk menjaga kelancaran layanan.
               </Text>
@@ -323,7 +323,7 @@ export function AppUpdatePrompt() {
               >
                 <View style={styles.abiSelectorLeft}>
                   <View style={styles.abiIconBadge}>
-                    <AppIcon name="android" size={15} color="#6C5CE7" />
+                    <AppIcon name="android" size={15} color="#F61E4D" />
                   </View>
                   <View>
                     <Text style={styles.abiSelectorValue}>
@@ -428,7 +428,7 @@ export function AppUpdatePrompt() {
           {/* ── Error ── */}
           {phase === "error" && errorMsg && (
             <View style={styles.errorRow}>
-              <AppIcon name="alert-circle-outline" size={15} color="#6C5CE7" />
+              <AppIcon name="alert-circle-outline" size={15} color="#F61E4D" />
               <Text style={styles.errorText}>{errorMsg}</Text>
             </View>
           )}
@@ -543,12 +543,12 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   updateBadgeText: {
     fontSize: 9.5,
     fontWeight: "800",
-    color: "#6C5CE7",
+    color: "#F61E4D",
     letterSpacing: 0.8,
   },
   versionRow: {
@@ -564,9 +564,9 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   versionCompareBadge: {
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.25)",
+    borderColor: "rgba(246, 30, 77, 0.25)",
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 2.5,
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
   versionCompareText: {
     fontSize: 10.5,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   subtitle: {
     fontSize: 12,
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     marginTop: 5,
     flexShrink: 0,
   },
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   mandatoryText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#6C5CE7",
+    color: "#F61E4D",
     flex: 1,
     lineHeight: 16,
   },
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: 6,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     borderRadius: 3,
   },
   progressLabel: {
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 11.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
     flex: 1,
     lineHeight: 16,
   },

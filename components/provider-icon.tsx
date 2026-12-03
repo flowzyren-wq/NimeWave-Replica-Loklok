@@ -7,7 +7,7 @@ const PROVIDER_COLORS: Record<string, string> = {
 
 export function ProviderIcon({ provider, size = 22 }: { provider?: string; size?: number }) {
   const key = String(provider || "").trim().toLowerCase();
-  const color = PROVIDER_COLORS[key] || "#6C5CE7";
+  const color = PROVIDER_COLORS[key] || "#F61E4D";
 
   return (
     <View style={[styles.icon, { width: size, height: size, borderRadius: size * 0.28, backgroundColor: color }]}>

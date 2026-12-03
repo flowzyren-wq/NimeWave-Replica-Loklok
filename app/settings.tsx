@@ -443,7 +443,7 @@ export default function SettingsScreen() {
                 <AppIcon
                   name={!nameCooldown.canChange ? "clock-outline" : "pencil"}
                   size={14}
-                  color={!nameCooldown.canChange ? "#F59E0B" : "#6C5CE7"}
+                  color={!nameCooldown.canChange ? "#F59E0B" : "#F61E4D"}
                 />
               </Pressable>
             </View>
@@ -545,7 +545,7 @@ export default function SettingsScreen() {
                 <AppIcon
                   name={!nameCooldown.canChange ? "clock-outline" : "pencil"}
                   size={13}
-                  color={!nameCooldown.canChange ? "#F59E0B" : "#6C5CE7"}
+                  color={!nameCooldown.canChange ? "#F59E0B" : "#F61E4D"}
                 />
               </View>
             </Pressable>
@@ -569,7 +569,7 @@ export default function SettingsScreen() {
                 <AppIcon
                   name="chevron-forward"
                   size={14}
-                  color="#6C5CE7"
+                  color="#F61E4D"
                 />
               </View>
             </Pressable>
@@ -583,7 +583,7 @@ export default function SettingsScreen() {
               <Switch
                 value={privateProfile}
                 onValueChange={togglePrivateProfile}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -621,7 +621,7 @@ export default function SettingsScreen() {
               <Switch
                 value={autoPlay}
                 onValueChange={toggleAutoPlay}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -636,7 +636,7 @@ export default function SettingsScreen() {
               <Switch
                 value={gestures}
                 onValueChange={toggleGestures}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -651,7 +651,7 @@ export default function SettingsScreen() {
               <Switch
                 value={skipIntro}
                 onValueChange={toggleSkipIntro}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -703,7 +703,7 @@ export default function SettingsScreen() {
               <Switch
                 value={wifiOnly}
                 onValueChange={toggleWifiOnly}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -742,7 +742,7 @@ export default function SettingsScreen() {
               <Switch
                 value={notifTopic}
                 onValueChange={toggleNotifTopic}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -757,7 +757,7 @@ export default function SettingsScreen() {
               <Switch
                 value={hapticsOn}
                 onValueChange={toggleHaptics}
-                trackColor={{ false: "#27272A", true: "#6C5CE7" }}
+                trackColor={{ false: "#27272A", true: "#F61E4D" }}
                 thumbColor="#FFFFFF"
                 {...(Platform.OS === "web" ? ({ activeThumbColor: "#FFFFFF" } as any) : {})}
               />
@@ -842,11 +842,11 @@ export default function SettingsScreen() {
               </View>
               <View style={styles.rowRightWrap}>
                 {checkingUpdate ? (
-                  <ActivityIndicator size="small" color="#6C5CE7" />
+                  <ActivityIndicator size="small" color="#F61E4D" />
                 ) : (
                   <Text style={styles.actionCheckUpdateText}>Cek Update</Text>
                 )}
-                <AppIcon name="refresh" size={15} color="#6C5CE7" />
+                <AppIcon name="refresh" size={15} color="#F61E4D" />
               </View>
             </Pressable>
 
@@ -895,7 +895,7 @@ export default function SettingsScreen() {
         <Pressable style={styles.modalOverlay} onPress={() => setShowEditNameModal(false)}>
           <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <AppIcon name="pencil" size={20} color="#6C5CE7" />
+              <AppIcon name="pencil" size={20} color="#F61E4D" />
               <Text style={styles.modalTitle}>Ubah Nama Tampilan</Text>
             </View>
             <Text style={styles.modalSubtitle}>
@@ -1000,7 +1000,7 @@ export default function SettingsScreen() {
                 ]}
               >
                 <Text style={[styles.choiceText, quality === res && styles.choiceTextActive]}>{res}</Text>
-                {quality === res && <AppIcon name="check" size={18} color="#6C5CE7" />}
+                {quality === res && <AppIcon name="check" size={18} color="#F61E4D" />}
               </Pressable>
             ))}
           </View>
@@ -1030,7 +1030,7 @@ export default function SettingsScreen() {
                 <Text style={[styles.choiceText, introDuration === dur && styles.choiceTextActive]}>
                   {dur} {dur === "85s" ? "(Standar Anime)" : ""}
                 </Text>
-                {introDuration === dur && <AppIcon name="check" size={18} color="#6C5CE7" />}
+                {introDuration === dur && <AppIcon name="check" size={18} color="#F61E4D" />}
               </Pressable>
             ))}
           </View>
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 16,
     borderRadius: 18,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.06)",
   },
@@ -1198,7 +1198,7 @@ const styles = StyleSheet.create({
   editNameIconBtn: {
     padding: 4,
     borderRadius: 6,
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
   },
   profileEmail: {
     fontFamily: "Nunito-Regular",
@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
   xpCard: {
     padding: 16,
     borderRadius: 18,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.06)",
     gap: 12,
@@ -1294,14 +1294,14 @@ const styles = StyleSheet.create({
   progressBarFill: {
     height: "100%",
     borderRadius: 3,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
   },
   progressDot: {
     position: "absolute",
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     top: -1,
     marginLeft: -4,
   },
@@ -1319,7 +1319,7 @@ const styles = StyleSheet.create({
   },
   cardGroup: {
     borderRadius: 18,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.06)",
     overflow: "hidden",
@@ -1373,17 +1373,17 @@ const styles = StyleSheet.create({
   rowRightTextActive: {
     fontFamily: "Nunito-Bold",
     fontSize: 13.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   actionEditText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   actionCheckUpdateText: {
     fontFamily: "Nunito-Bold",
     fontSize: 12.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   nsfwTagPill: {
     backgroundColor: "#EF4444",
@@ -1400,7 +1400,7 @@ const styles = StyleSheet.create({
   // ─── LOGOUT CARD ───
   logoutCard: {
     borderRadius: 18,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.06)",
     overflow: "hidden",
@@ -1433,7 +1433,7 @@ const styles = StyleSheet.create({
     maxWidth: 320,
     padding: 22,
     borderRadius: 22,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     gap: 12,
@@ -1485,7 +1485,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1498,7 +1498,7 @@ const styles = StyleSheet.create({
     width: "100%",
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#F61E4D",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 6,

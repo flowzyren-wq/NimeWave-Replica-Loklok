@@ -473,8 +473,8 @@ export const AnimeComments = memo(function AnimeComments({
 
           {cooldownSeconds > 0 ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 }}>
-              <AppIcon name="clock-outline" size={13} color="#6C5CE7" />
-              <Text style={{ fontFamily: "Nunito-Medium", fontSize: 11, color: "#6C5CE7" }}>
+              <AppIcon name="clock-outline" size={13} color="#F61E4D" />
+              <Text style={{ fontFamily: "Nunito-Medium", fontSize: 11, color: "#F61E4D" }}>
                 Jeda 1 menit aktif: dapat mengirim lagi dalam {cooldownSeconds} detik.
               </Text>
             </View>

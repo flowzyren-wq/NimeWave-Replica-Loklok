@@ -1,20 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  type GestureResponderEvent,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useKeepAwake } from "expo-keep-awake";
+import * as ScreenOrientation from "expo-screen-orientation";
 import type { VideoRef } from "react-native-video";
 import { AppIcon } from "@/components/app-icon";
 import { NimeWaveTokenIcon } from "@/components/token-icon";
 import { SubtitleRenderer } from "@/components/subtitle-renderer";
 import { UniversalVideo } from "@/components/universal-video";
+import { LOKLOK } from "@/constants/loklok-theme";
 import { useAnirakuAuth } from "@/providers/auth-provider";
 import { hapticLight } from "@/lib/haptics";
 import {
@@ -35,6 +41,7 @@ import { getSubtitlePreferencesSync, loadSubtitlePreferences } from "@/lib/subti
 import { grantWatchTokens, TOKEN_WATCH_RULES } from "@/lib/token-service";
 
 const STREAM_STARTUP_WATCHDOG_MS = 6_000;
+const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 function formatClock(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -49,6 +56,8 @@ function formatClock(sec: number): string {
 }
 
 export default function ProviderWatchScreen() {
+  useKeepAwake();
+
   const router = useRouter();
   const auth = useAnirakuAuth();
   const params = useLocalSearchParams<{
@@ -68,22 +77,36 @@ export default function ProviderWatchScreen() {
   const title = typeof params.title === "string" ? params.title : "Pemutar NimeWave";
   const episodeTitle =
     typeof params.episodeTitle === "string" ? params.episodeTitle : "";
+  const resumeKey = `nimewave.film.progress.${targetLink || title}`;
 
   const videoRef = useRef<VideoRef>(null);
   const triedProvidersRef = useRef<Set<string>>(new Set());
   const playbackConfirmedRef = useRef(false);
   const rotatingRef = useRef(false);
   const subtitleCuesRef = useRef<SubtitleCue[]>([]);
+  const restoredResumeRef = useRef(false);
+  const lastSavedProgressRef = useRef(0);
+  const seekBarWidthRef = useRef(0);
 
   const [streams, setStreams] = useState<FilmStream[]>([]);
+  const [activeProvider, setActiveProvider] = useState(initialProvider);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [subPrefs, setSubPrefs] = useState(() => getSubtitlePreferencesSync());
   const [activeSubtitles, setActiveSubtitles] = useState<SubtitleCue[]>([]);
+  const [selectedSubIndex, setSelectedSubIndex] = useState<number | null>(0);
+  const [subtitleEnabled, setSubtitleEnabled] = useState(true);
 
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [resizeMode, setResizeMode] = useState<"contain" | "cover">("contain");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
+  const [showLockHint, setShowLockHint] = useState(false);
+  const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+  const [subMenuOpen, setSubMenuOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [buffering, setBuffering] = useState(false);
@@ -91,6 +114,32 @@ export default function ProviderWatchScreen() {
   const awarded5MinToken = useRef(false);
   const awardedCompleteToken = useRef(false);
   const [tokenToast, setTokenToast] = useState<string | null>(null);
+
+  // Restore orientation cleanly on exit
+  useEffect(() => {
+    return () => {
+      if (Platform.OS !== "web") {
+        void ScreenOrientation.unlockAsync().catch(() => {});
+      }
+    };
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    hapticLight();
+    const next = !isFullscreen;
+    setIsFullscreen(next);
+    if (Platform.OS !== "web") {
+      try {
+        if (next) {
+          await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
+        } else {
+          await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+        }
+      } catch {
+        /* ignore orientation lock error on unsupported devices */
+      }
+    }
+  }, [isFullscreen]);
 
   const loadInitialStreams = useCallback(async () => {
     if (!targetLink && !title) {
@@ -102,6 +151,7 @@ export default function ProviderWatchScreen() {
     triedProvidersRef.current = new Set();
     playbackConfirmedRef.current = false;
     rotatingRef.current = false;
+    restoredResumeRef.current = false;
 
     setLoading(true);
     setErrorMsg(null);
@@ -118,6 +168,7 @@ export default function ProviderWatchScreen() {
       });
       triedProvidersRef.current.add(initialProvider);
       triedProvidersRef.current.add(resolved.providerUsed);
+      setActiveProvider(resolved.providerUsed || initialProvider);
       setStreams(resolved.streams);
       setSelectedIndex(0);
     } catch {
@@ -138,30 +189,50 @@ export default function ProviderWatchScreen() {
     [selectedIndex, streams],
   );
 
-  // Load subtitle preferences once (locked to automatic Sub Indo)
+  // Load subtitle preferences once
   useEffect(() => {
     void loadSubtitlePreferences().then(setSubPrefs).catch(() => {});
   }, []);
 
-  // Automatically fetch and parse authentic Indonesian subtitle track for active film stream
+  // Automatically pick Indonesian subtitle index when stream changes
   useEffect(() => {
-    subtitleCuesRef.current = [];
-    setActiveSubtitles([]);
-    if (!activeStream?.subtitles?.length) return;
-
+    if (!activeStream?.subtitles?.length) {
+      setSelectedSubIndex(null);
+      return;
+    }
     const mapped = activeStream.subtitles.map((sub) => ({
       url: sub.uri,
       lang: sub.language,
       label: sub.title,
     }));
     const indoTrack = findIndonesianSubtitleTrack(mapped);
-    if (!indoTrack?.url) return;
+    if (indoTrack?.url) {
+      const idx = activeStream.subtitles.findIndex((s) => s.uri === indoTrack.url);
+      setSelectedSubIndex(idx >= 0 ? idx : 0);
+    } else {
+      setSelectedSubIndex(0);
+    }
+  }, [activeStream]);
+
+  // Fetch and parse active subtitle track
+  useEffect(() => {
+    subtitleCuesRef.current = [];
+    setActiveSubtitles([]);
+    if (
+      !subtitleEnabled ||
+      !activeStream?.subtitles?.length ||
+      selectedSubIndex === null
+    ) {
+      return;
+    }
+    const pickedSub = activeStream.subtitles[selectedSubIndex];
+    if (!pickedSub?.uri) return;
 
     let cancelled = false;
-    void fetchFilmSubtitleText(indoTrack.url, activeStream.headers)
+    void fetchFilmSubtitleText(pickedSub.uri, activeStream.headers)
       .then((text) => {
         if (cancelled || !text.trim()) return;
-        const fmt = detectSubtitleFormat(indoTrack.url) ?? detectSubtitleFormatFromContent(text);
+        const fmt = detectSubtitleFormat(pickedSub.uri) ?? detectSubtitleFormatFromContent(text);
         const parsed = parseSubtitle(text, fmt);
         if (cancelled) return;
         subtitleCuesRef.current = parsed.cues;
@@ -177,53 +248,60 @@ export default function ProviderWatchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [activeStream]);
+  }, [activeStream, selectedSubIndex, subtitleEnabled]);
 
   // Keep subtitle cues synchronized with current video timestamp
   useEffect(() => {
-    if (!subtitleCuesRef.current.length) return;
+    if (!subtitleEnabled || !subtitleCuesRef.current.length) {
+      if (activeSubtitles.length > 0) setActiveSubtitles([]);
+      return;
+    }
     setActiveSubtitles(findActiveCues(subtitleCuesRef.current, currentTime));
-  }, [currentTime]);
+  }, [activeSubtitles.length, currentTime, subtitleEnabled]);
 
-  // Automatic silent fallback when current stream fails or stalls before starting
-  const advanceOrFallbackStream = useCallback(async () => {
-    if (rotatingRef.current) return;
-    rotatingRef.current = true;
-    playbackConfirmedRef.current = false;
+  // Automatic or manual fallback when current stream fails or user swaps provider
+  const advanceOrFallbackStream = useCallback(
+    async (forceNextProvider = false) => {
+      if (rotatingRef.current) return;
+      rotatingRef.current = true;
+      playbackConfirmedRef.current = false;
 
-    try {
-      if (selectedIndex + 1 < streams.length) {
-        setSelectedIndex((prev) => prev + 1);
-        return;
-      }
-
-      if (title) {
-        setLoading(true);
-        const exclude = Array.from(triedProvidersRef.current);
-        const nextResolved = await fetchFilmStreamsWithFallback({
-          providerValue: initialProvider,
-          link: "",
-          title,
-          type: streamType,
-          excludeProviders: exclude,
-        });
-        triedProvidersRef.current.add(nextResolved.providerUsed);
-        if (nextResolved.streams.length > 0) {
-          setStreams(nextResolved.streams);
-          setSelectedIndex(0);
-          setErrorMsg(null);
+      try {
+        if (!forceNextProvider && selectedIndex + 1 < streams.length) {
+          setSelectedIndex((prev) => prev + 1);
           return;
         }
-      }
 
-      setErrorMsg("Tidak ada sumber video yang dapat diputar saat ini.");
-    } catch {
-      setErrorMsg("Semua sumber video sedang sibuk atau tidak tersedia.");
-    } finally {
-      setLoading(false);
-      rotatingRef.current = false;
-    }
-  }, [initialProvider, selectedIndex, streamType, streams.length, title]);
+        if (title) {
+          setLoading(true);
+          const exclude = Array.from(triedProvidersRef.current);
+          const nextResolved = await fetchFilmStreamsWithFallback({
+            providerValue: initialProvider,
+            link: "",
+            title,
+            type: streamType,
+            excludeProviders: exclude,
+          });
+          triedProvidersRef.current.add(nextResolved.providerUsed);
+          if (nextResolved.streams.length > 0) {
+            setActiveProvider(nextResolved.providerUsed || initialProvider);
+            setStreams(nextResolved.streams);
+            setSelectedIndex(0);
+            setErrorMsg(null);
+            return;
+          }
+        }
+
+        setErrorMsg("Tidak ada sumber video yang dapat diputar saat ini.");
+      } catch {
+        setErrorMsg("Semua sumber video sedang sibuk atau tidak tersedia.");
+      } finally {
+        setLoading(false);
+        rotatingRef.current = false;
+      }
+    },
+    [initialProvider, selectedIndex, streamType, streams.length, title],
+  );
 
   // Startup watchdog: rotate automatically if stream fails to load within 6s
   useEffect(() => {
@@ -231,11 +309,19 @@ export default function ProviderWatchScreen() {
     playbackConfirmedRef.current = false;
     const timer = setTimeout(() => {
       if (!playbackConfirmedRef.current) {
-        void advanceOrFallbackStream();
+        void advanceOrFallbackStream(false);
       }
     }, STREAM_STARTUP_WATCHDOG_MS);
     return () => clearTimeout(timer);
   }, [activeStream, advanceOrFallbackStream, loading]);
+
+  // Persist watch progress locally so reopening continues where user stopped
+  useEffect(() => {
+    if (!activeStream || currentTime < 5) return;
+    if (Math.abs(currentTime - lastSavedProgressRef.current) < 8) return;
+    lastSavedProgressRef.current = currentTime;
+    void AsyncStorage.setItem(resumeKey, String(Math.floor(currentTime))).catch(() => {});
+  }, [activeStream, currentTime, resumeKey]);
 
   // Token reward after 5 minutes
   useEffect(() => {
@@ -296,45 +382,80 @@ export default function ProviderWatchScreen() {
     title,
   ]);
 
+  const handleSeekPress = useCallback(
+    (e: GestureResponderEvent) => {
+      if (isLocked || duration <= 0 || seekBarWidthRef.current <= 0) return;
+      const ratio = Math.max(0, Math.min(1, e.nativeEvent.locationX / seekBarWidthRef.current));
+      const targetSec = ratio * duration;
+      hapticLight();
+      setCurrentTime(targetSec);
+      videoRef.current?.seek(targetSec);
+    },
+    [duration, isLocked],
+  );
+
   const progressRatio = duration > 0 ? Math.min(1, currentTime / duration) : 0;
+  const isHlsStream =
+    activeStream?.type === "m3u8" ||
+    activeStream?.type === "hls" ||
+    Boolean(activeStream?.link.includes(".m3u8"));
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+    <SafeAreaView
+      edges={isFullscreen ? [] : ["top", "left", "right"]}
+      style={[styles.container, isFullscreen && styles.containerFullscreen]}
+    >
       {/* Top Bar */}
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Kembali"
-          onPress={() => {
-            hapticLight();
-            router.back();
-          }}
-          style={styles.backBtn}
-        >
-          <AppIcon name="chevron-left" size={22} color="#F4F4F6" />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle} numberOfLines={1}>
-            {title}
-          </Text>
-          {episodeTitle ? (
-            <Text style={styles.headerSub} numberOfLines={1}>
-              {episodeTitle}
+      {!isFullscreen ? (
+        <View style={styles.header}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Kembali"
+            onPress={() => {
+              hapticLight();
+              router.back();
+            }}
+            style={styles.backBtn}
+          >
+            <AppIcon name="chevron-left" size={22} color={LOKLOK.text} />
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {title}
             </Text>
-          ) : null}
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {episodeTitle || `${activeStream?.server || activeProvider} · ${activeStream?.quality || "HD"}`}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Picture in Picture"
+            onPress={() => {
+              hapticLight();
+              (videoRef.current as any)?.enterPictureInPicture?.();
+            }}
+            style={styles.backBtn}
+          >
+            <AppIcon name="picture-in-picture-bottom-right" size={18} color={LOKLOK.text} />
+          </Pressable>
         </View>
-      </View>
+      ) : null}
 
       {/* Player Area */}
-      <View style={styles.playerBox}>
+      <Pressable
+        onPress={() => {
+          if (isLocked) setShowLockHint((v) => !v);
+        }}
+        style={[styles.playerBox, isFullscreen && styles.playerBoxFullscreen]}
+      >
         {loading ? (
           <View style={styles.playerCenter}>
-            <ActivityIndicator size="large" color="#6C5CE7" />
+            <ActivityIndicator size="large" color={LOKLOK.accent} />
             <Text style={styles.playerStatus}>Menyiapkan pemutaran video...</Text>
           </View>
         ) : errorMsg || !activeStream ? (
           <View style={styles.playerCenter}>
-            <AppIcon name="alert-circle" size={32} color="#F87171" />
+            <AppIcon name="alert-circle" size={32} color={LOKLOK.danger} />
             <Text style={styles.playerError}>
               {errorMsg || "Video tidak tersedia."}
             </Text>
@@ -350,20 +471,28 @@ export default function ProviderWatchScreen() {
               source={{
                 uri: activeStream.link,
                 headers: activeStream.headers,
-                type:
-                  activeStream.type === "m3u8" ||
-                  activeStream.link.includes(".m3u8")
-                    ? "m3u8"
-                    : undefined,
+                type: isHlsStream ? (Platform.OS === "web" ? "hls" : "m3u8") : undefined,
               }}
               paused={paused}
               muted={muted}
-              resizeMode="contain"
+              rate={playbackRate}
+              resizeMode={resizeMode}
               style={styles.video}
               onLoad={(data: any) => {
                 playbackConfirmedRef.current = true;
-                if (typeof data?.duration === "number") {
-                  setDuration(data.duration);
+                const dur = typeof data?.duration === "number" ? data.duration : 0;
+                if (dur > 0) setDuration(dur);
+                if (!restoredResumeRef.current) {
+                  restoredResumeRef.current = true;
+                  void AsyncStorage.getItem(resumeKey)
+                    .then((raw) => {
+                      const saved = Number(raw);
+                      if (Number.isFinite(saved) && saved > 8 && (dur <= 0 || saved < dur * 0.94)) {
+                        videoRef.current?.seek(saved);
+                        setCurrentTime(saved);
+                      }
+                    })
+                    .catch(() => {});
                 }
               }}
               onProgress={(data: any) => {
@@ -374,30 +503,82 @@ export default function ProviderWatchScreen() {
               }}
               onBuffer={(data: any) => setBuffering(Boolean(data?.isBuffering))}
               onError={() => {
-                void advanceOrFallbackStream();
+                void advanceOrFallbackStream(false);
               }}
             />
-            <SubtitleRenderer cues={activeSubtitles} preferences={subPrefs} />
+            {subtitleEnabled ? (
+              <SubtitleRenderer cues={activeSubtitles} preferences={subPrefs} />
+            ) : null}
             {buffering ? (
               <View style={styles.bufferOverlay} pointerEvents="none">
-                <ActivityIndicator size="small" color="#6C5CE7" />
+                <ActivityIndicator size="small" color={LOKLOK.accent} />
+              </View>
+            ) : null}
+
+            {/* Lock & Fullscreen floating overlay pills inside video frame */}
+            {!isLocked || showLockHint ? (
+              <View style={styles.playerOverlayRight}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={isLocked ? "Buka kunci layar" : "Kunci layar"}
+                  onPress={() => {
+                    hapticLight();
+                    setIsLocked((prev) => !prev);
+                    setShowLockHint(false);
+                  }}
+                  style={[styles.overlayChip, isLocked && styles.overlayChipActive]}
+                >
+                  <AppIcon
+                    name={isLocked ? "lock" : "lock-open-variant"}
+                    size={16}
+                    color={LOKLOK.text}
+                  />
+                </Pressable>
+                {!isLocked ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={isFullscreen ? "Keluar layar penuh" : "Layar penuh"}
+                    onPress={() => void toggleFullscreen()}
+                    style={styles.overlayChip}
+                  >
+                    <AppIcon
+                      name={isFullscreen ? "fullscreen-exit" : "fullscreen"}
+                      size={17}
+                      color={LOKLOK.text}
+                    />
+                  </Pressable>
+                ) : null}
               </View>
             ) : null}
           </>
         )}
-      </View>
+      </Pressable>
 
-      {/* Controls Bar */}
-      {activeStream ? (
+      {/* Interactive Controls Bar */}
+      {activeStream && !isLocked ? (
         <View style={styles.controlsCard}>
-          <View style={styles.progressTrack}>
-            <View
-              style={[styles.progressFill, { width: `${progressRatio * 100}%` }]}
-            />
-          </View>
+          <Pressable
+            accessibilityRole="adjustable"
+            accessibilityLabel="Geser progres video"
+            onLayout={(e) => {
+              seekBarWidthRef.current = e.nativeEvent.layout.width;
+            }}
+            onPress={handleSeekPress}
+            hitSlop={8}
+            style={styles.progressTouchWrap}
+          >
+            <View style={styles.progressTrack}>
+              <View
+                style={[styles.progressFill, { width: `${progressRatio * 100}%` }]}
+              />
+            </View>
+          </Pressable>
+
           <View style={styles.controlsRow}>
             <View style={styles.controlsLeft}>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={paused ? "Putar" : "Jeda"}
                 onPress={() => {
                   hapticLight();
                   setPaused((p) => !p);
@@ -407,28 +588,38 @@ export default function ProviderWatchScreen() {
                 <AppIcon
                   name={paused ? "play" : "pause"}
                   size={18}
-                  color="#F4F4F6"
+                  color={LOKLOK.text}
                 />
               </Pressable>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Mundur 10 detik"
                 onPress={() => {
                   hapticLight();
-                  videoRef.current?.seek(Math.max(0, currentTime - 10));
+                  const nextSec = Math.max(0, currentTime - 10);
+                  setCurrentTime(nextSec);
+                  videoRef.current?.seek(nextSec);
                 }}
                 style={styles.controlBtn}
               >
-                <AppIcon name="rewind-10" size={18} color="#F4F4F6" />
+                <AppIcon name="rewind-10" size={18} color={LOKLOK.text} />
               </Pressable>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Maju 10 detik"
                 onPress={() => {
                   hapticLight();
-                  videoRef.current?.seek(currentTime + 10);
+                  const nextSec = duration > 0 ? Math.min(duration, currentTime + 10) : currentTime + 10;
+                  setCurrentTime(nextSec);
+                  videoRef.current?.seek(nextSec);
                 }}
                 style={styles.controlBtn}
               >
-                <AppIcon name="fast-forward-10" size={18} color="#F4F4F6" />
+                <AppIcon name="fast-forward-10" size={18} color={LOKLOK.text} />
               </Pressable>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={muted ? "Aktifkan suara" : "Bisukan"}
                 onPress={() => {
                   hapticLight();
                   setMuted((m) => !m);
@@ -438,53 +629,207 @@ export default function ProviderWatchScreen() {
                 <AppIcon
                   name={muted ? "volume-off" : "volume-high"}
                   size={18}
-                  color="#F4F4F6"
+                  color={LOKLOK.text}
                 />
               </Pressable>
             </View>
 
-            <Text style={styles.timeText}>
-              {formatClock(currentTime)} / {formatClock(duration)}
-            </Text>
+            <View style={styles.controlsRight}>
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  setSpeedMenuOpen((v) => !v);
+                  setSubMenuOpen(false);
+                }}
+                style={[styles.controlPillBtn, playbackRate !== 1 && styles.controlPillActive]}
+              >
+                <Text style={styles.controlPillText}>{playbackRate}x</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  setResizeMode((m) => (m === "contain" ? "cover" : "contain"));
+                }}
+                style={styles.controlPillBtn}
+              >
+                <Text style={styles.controlPillText}>
+                  {resizeMode === "cover" ? "Penuh" : "Fit"}
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  if ((activeStream.subtitles?.length ?? 0) > 0) {
+                    setSubMenuOpen((v) => !v);
+                    setSpeedMenuOpen(false);
+                  } else {
+                    setSubtitleEnabled((v) => !v);
+                  }
+                }}
+                style={[styles.controlPillBtn, subtitleEnabled && styles.controlPillActive]}
+              >
+                <Text style={styles.controlPillText}>Sub</Text>
+              </Pressable>
+
+              <Text style={styles.timeText}>
+                {formatClock(currentTime)}/{formatClock(duration)}
+              </Text>
+            </View>
           </View>
+
+          {/* Inline Speed Drawer */}
+          {speedMenuOpen ? (
+            <View style={styles.inlineOptionRow}>
+              {PLAYBACK_RATES.map((rate) => {
+                const active = playbackRate === rate;
+                return (
+                  <Pressable
+                    key={rate}
+                    onPress={() => {
+                      hapticLight();
+                      setPlaybackRate(rate);
+                      setSpeedMenuOpen(false);
+                    }}
+                    style={[styles.optionChip, active && styles.optionChipActive]}
+                  >
+                    <Text style={[styles.optionChipText, active && styles.optionChipTextActive]}>
+                      {rate}x
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+
+          {/* Inline Subtitle Track Drawer */}
+          {subMenuOpen ? (
+            <View style={styles.inlineOptionRow}>
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  setSubtitleEnabled(false);
+                  setSubMenuOpen(false);
+                }}
+                style={[styles.optionChip, !subtitleEnabled && styles.optionChipActive]}
+              >
+                <Text
+                  style={[
+                    styles.optionChipText,
+                    !subtitleEnabled && styles.optionChipTextActive,
+                  ]}
+                >
+                  Nonaktif
+                </Text>
+              </Pressable>
+              {(activeStream.subtitles ?? []).map((sub, idx) => {
+                const active = subtitleEnabled && selectedSubIndex === idx;
+                return (
+                  <Pressable
+                    key={`${sub.uri}-${idx}`}
+                    onPress={() => {
+                      hapticLight();
+                      setSubtitleEnabled(true);
+                      setSelectedSubIndex(idx);
+                      setSubMenuOpen(false);
+                    }}
+                    style={[styles.optionChip, active && styles.optionChipActive]}
+                  >
+                    <Text style={[styles.optionChipText, active && styles.optionChipTextActive]}>
+                      {sub.title || sub.language || `Sub ${idx + 1}`}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
       ) : null}
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={styles.body}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Token Reward Info */}
-        <View style={styles.tokenBanner}>
-          <NimeWaveTokenIcon size={20} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.tokenTitle}>
-              {tokenToast || "Dapatkan Token NimeWave Saat Menonton"}
-            </Text>
-            <Text style={styles.tokenSub}>
-              Tonton 5 menit (+{TOKEN_WATCH_RULES.WATCH_5MIN.tokens} Token) ·
-              Selesai (+
-              {streamType === "series"
-                ? TOKEN_WATCH_RULES.COMPLETE_EPISODE.tokens
-                : TOKEN_WATCH_RULES.COMPLETE_MOVIE.tokens}{" "}
-              Token)
-            </Text>
-          </View>
-        </View>
+      {!isFullscreen ? (
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.body}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Server / Source Switcher */}
+          {streams.length > 0 ? (
+            <View style={styles.serverSection}>
+              <View style={styles.serverHeaderRow}>
+                <Text style={styles.serverSectionTitle}>
+                  Sumber Video ({activeProvider})
+                </Text>
+                <Pressable
+                  onPress={() => {
+                    hapticLight();
+                    void advanceOrFallbackStream(true);
+                  }}
+                  style={styles.rotateProviderBtn}
+                >
+                  <AppIcon name="refresh" size={13} color={LOKLOK.accentBright} />
+                  <Text style={styles.rotateProviderText}>Cari Server Lain</Text>
+                </Pressable>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.serverPillsRow}
+              >
+                {streams.map((stream, idx) => {
+                  const active = idx === selectedIndex;
+                  return (
+                    <Pressable
+                      key={`${stream.link}-${idx}`}
+                      onPress={() => {
+                        hapticLight();
+                        playbackConfirmedRef.current = false;
+                        setSelectedIndex(idx);
+                      }}
+                      style={[styles.serverPill, active && styles.serverPillActive]}
+                    >
+                      <Text style={[styles.serverPillText, active && styles.serverPillTextActive]}>
+                        {stream.server}
+                        {stream.quality ? ` · ${stream.quality}` : ""}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          ) : null}
 
-        {activeStream ? (
-          <Pressable
-            onPress={() => void Linking.openURL(activeStream.link)}
-            style={styles.externalActionBtn}
-          >
-            <AppIcon name="open-in-new" size={16} color="#6C5CE7" />
-            <Text style={styles.externalActionText}>
-              Buka di Pemutar Eksternal
-            </Text>
-          </Pressable>
-        ) : null}
-      </ScrollView>
+          {/* Token Reward Info */}
+          <View style={styles.tokenBanner}>
+            <NimeWaveTokenIcon size={20} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.tokenTitle}>
+                {tokenToast || "Dapatkan Token NimeWave Saat Menonton"}
+              </Text>
+              <Text style={styles.tokenSub}>
+                Tonton 5 menit (+{TOKEN_WATCH_RULES.WATCH_5MIN.tokens} Token) ·
+                Selesai (+
+                {streamType === "series"
+                  ? TOKEN_WATCH_RULES.COMPLETE_EPISODE.tokens
+                  : TOKEN_WATCH_RULES.COMPLETE_MOVIE.tokens}{" "}
+                Token)
+              </Text>
+            </View>
+          </View>
+
+          {activeStream ? (
+            <Pressable
+              onPress={() => void Linking.openURL(activeStream.link)}
+              style={styles.externalActionBtn}
+            >
+              <AppIcon name="open-in-new" size={16} color={LOKLOK.accent} />
+              <Text style={styles.externalActionText}>
+                Buka di Pemutar Eksternal
+              </Text>
+            </Pressable>
+          ) : null}
+        </ScrollView>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -492,7 +837,10 @@ export default function ProviderWatchScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: LOKLOK.bg,
+  },
+  containerFullscreen: {
+    backgroundColor: "#000000",
   },
   header: {
     flexDirection: "row",
@@ -505,19 +853,19 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#151822",
+    backgroundColor: LOKLOK.surface,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+    borderColor: LOKLOK.border,
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#F4F4F6",
+    color: LOKLOK.text,
     fontSize: 15,
     fontWeight: "800",
   },
   headerSub: {
-    color: "#6C5CE7",
+    color: LOKLOK.accentBright,
     fontSize: 12,
     fontWeight: "600",
     marginTop: 1,
@@ -528,6 +876,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#050203",
     justifyContent: "center",
     alignItems: "center",
+    position: "relative",
+  },
+  playerBoxFullscreen: {
+    flex: 1,
+    aspectRatio: undefined,
   },
   video: {
     width: "100%",
@@ -539,24 +892,45 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(0,0,0,0.28)",
   },
+  playerOverlayRight: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    flexDirection: "row",
+    gap: 8,
+  },
+  overlayChip: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(11, 12, 16, 0.72)",
+    borderWidth: 1,
+    borderColor: LOKLOK.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  overlayChipActive: {
+    backgroundColor: LOKLOK.accent,
+    borderColor: LOKLOK.accentBright,
+  },
   playerCenter: {
     paddingHorizontal: 24,
     alignItems: "center",
     gap: 8,
   },
   playerStatus: {
-    color: "#A1A1AA",
+    color: LOKLOK.textSecondary,
     fontSize: 12.5,
   },
   playerError: {
-    color: "#F4F4F6",
+    color: LOKLOK.text,
     fontSize: 13,
     textAlign: "center",
     lineHeight: 19,
   },
   retryBtn: {
     marginTop: 6,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: LOKLOK.accent,
     paddingHorizontal: 18,
     paddingVertical: 9,
     borderRadius: 10,
@@ -567,47 +941,101 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   controlsCard: {
-    backgroundColor: "#151822",
+    backgroundColor: LOKLOK.surface,
     borderBottomWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: LOKLOK.border,
     paddingHorizontal: 14,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: 10,
     gap: 8,
   },
+  progressTouchWrap: {
+    paddingVertical: 6,
+  },
   progressTrack: {
-    height: 3.5,
+    height: 4,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "rgba(255,255,255,0.12)",
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
-    backgroundColor: "#6C5CE7",
+    backgroundColor: LOKLOK.accent,
     borderRadius: 2,
   },
   controlsRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   controlsLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 6,
+  },
+  controlsRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
   controlBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#1B1F2B",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: LOKLOK.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
+  controlPillBtn: {
+    paddingHorizontal: 9,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: LOKLOK.surfaceSoft,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  controlPillActive: {
+    backgroundColor: LOKLOK.accentSoft,
+    borderColor: LOKLOK.accentBorder,
+  },
+  controlPillText: {
+    color: LOKLOK.text,
+    fontSize: 11,
+    fontWeight: "800",
+  },
   timeText: {
-    color: "#A1A1AA",
-    fontSize: 12,
+    color: LOKLOK.textSecondary,
+    fontSize: 11.5,
     fontWeight: "700",
+  },
+  inlineOptionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    paddingTop: 2,
+  },
+  optionChip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: LOKLOK.surfaceSoft,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
+  },
+  optionChipActive: {
+    backgroundColor: LOKLOK.accent,
+    borderColor: LOKLOK.accentBright,
+  },
+  optionChipText: {
+    color: LOKLOK.textSecondary,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  optionChipTextActive: {
+    color: "#FFFFFF",
   },
   body: {
     paddingHorizontal: 14,
@@ -615,24 +1043,83 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     gap: 12,
   },
+  serverSection: {
+    backgroundColor: LOKLOK.surface,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
+    borderRadius: 14,
+    padding: 12,
+    gap: 10,
+  },
+  serverHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  serverSectionTitle: {
+    color: LOKLOK.text,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  rotateProviderBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: LOKLOK.accentSoft,
+    borderWidth: 1,
+    borderColor: LOKLOK.accentBorder,
+  },
+  rotateProviderText: {
+    color: LOKLOK.accentBright,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  serverPillsRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  serverPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+    backgroundColor: LOKLOK.surfaceSoft,
+    borderWidth: 1,
+    borderColor: LOKLOK.border,
+  },
+  serverPillActive: {
+    backgroundColor: LOKLOK.accent,
+    borderColor: LOKLOK.accentBright,
+  },
+  serverPillText: {
+    color: LOKLOK.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  serverPillTextActive: {
+    color: "#FFFFFF",
+  },
   tokenBanner: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#151822",
+    backgroundColor: LOKLOK.surface,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231,0.28)",
+    borderColor: LOKLOK.accentBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   tokenTitle: {
-    color: "#F4F4F6",
+    color: LOKLOK.text,
     fontSize: 12.5,
     fontWeight: "800",
   },
   tokenSub: {
-    color: "#A1A1AA",
+    color: LOKLOK.textSecondary,
     fontSize: 11,
     marginTop: 1,
   },
@@ -643,13 +1130,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     borderRadius: 12,
-    backgroundColor: "#151822",
+    backgroundColor: LOKLOK.surface,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231,0.35)",
+    borderColor: LOKLOK.accentBorder,
     paddingVertical: 12,
   },
   externalActionText: {
-    color: "#6C5CE7",
+    color: LOKLOK.accentBright,
     fontSize: 13,
     fontWeight: "800",
   },

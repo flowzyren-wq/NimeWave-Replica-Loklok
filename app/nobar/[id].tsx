@@ -974,7 +974,7 @@ export default function NobarWatchPartyScreen() {
                 onPress={() => loadStream(room.anime_id, currentEpisode)}
                 style={styles.retryBtn}
               >
-                <AppIcon name="refresh" size={14} color="#0B0C10" />
+                <AppIcon name="refresh" size={14} color="#0A0B0F" />
                 <Text style={styles.retryBtnText}>Coba Lagi</Text>
               </Pressable>
             )}
@@ -1092,7 +1092,7 @@ export default function NobarWatchPartyScreen() {
                         <AppIcon
                           name={isPlaying ? "pause" : "play"}
                           size={32}
-                          color="#0B0C10"
+                          color="#0A0B0F"
                         />
                       </Pressable>
 
@@ -1330,7 +1330,7 @@ export default function NobarWatchPartyScreen() {
                     (!inputText.trim() || sendingMessage) && styles.sendBtnDisabled,
                   ]}
                 >
-                  <AppIcon name="send" size={14} color="#0B0C10" />
+                  <AppIcon name="send" size={14} color="#0A0B0F" />
                 </Pressable>
               </View>
             </View>
@@ -1505,7 +1505,7 @@ export default function NobarWatchPartyScreen() {
                 style={styles.confirmExitBtn}
               >
                 {closingRoomInProgress ? (
-                  <ActivityIndicator size="small" color="#0B0C10" />
+                  <ActivityIndicator size="small" color="#0A0B0F" />
                 ) : (
                   <Text style={styles.confirmExitText}>Tutup & Hapus</Text>
                 )}
@@ -1550,7 +1550,7 @@ export default function NobarWatchPartyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     height: Platform.OS === "web" ? ("100vh" as any) : "100%",
     maxHeight: Platform.OS === "web" ? ("100vh" as any) : undefined,
     overflow: "hidden",
@@ -1589,7 +1589,7 @@ const styles = StyleSheet.create({
   backBtnActionText: {
     fontFamily: "Nunito-Black",
     fontSize: 12,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
   topBar: {
     flexDirection: "row",
@@ -1767,7 +1767,7 @@ const styles = StyleSheet.create({
   retryBtnText: {
     fontFamily: "Nunito-Black",
     fontSize: 11,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
   bufferingOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -1928,7 +1928,7 @@ const styles = StyleSheet.create({
   lowerSection: {
     flex: 1,
     minHeight: 0,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     overflow: "hidden",
   },
   flexList: {
@@ -2002,7 +2002,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: "#151822",
+    backgroundColor: "#131620",
   },
   chatAvatarPlaceholder: {
     width: 26,
@@ -2068,7 +2068,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     paddingTop: 8,
-    backgroundColor: "#0B0C10",
+    backgroundColor: "#0A0B0F",
     borderTopWidth: 1,
     borderTopColor: "rgba(255, 255, 255, 0.08)",
     gap: 8,
@@ -2226,17 +2226,17 @@ const styles = StyleSheet.create({
     color: "#EF4444",
   },
   memberRolePill: {
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
   },
   memberRoleText: {
     fontFamily: "Nunito-Bold",
     fontSize: 9.5,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   viewerRolePill: {
     backgroundColor: "rgba(255, 255, 255, 0.05)",
@@ -2280,18 +2280,18 @@ const styles = StyleSheet.create({
     color: "#EF4444",
   },
   chatMemberBadge: {
-    backgroundColor: "rgba(108, 92, 231, 0.12)",
+    backgroundColor: "rgba(246, 30, 77, 0.12)",
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 3,
     borderWidth: 1,
-    borderColor: "rgba(108, 92, 231, 0.3)",
+    borderColor: "rgba(246, 30, 77, 0.3)",
     marginRight: 6,
   },
   chatMemberBadgeText: {
     fontFamily: "Nunito-Bold",
     fontSize: 8,
-    color: "#6C5CE7",
+    color: "#F61E4D",
   },
   modalOverlay: {
     flex: 1,
@@ -2363,7 +2363,7 @@ const styles = StyleSheet.create({
   episodeApplyText: {
     fontFamily: "Nunito-Black",
     fontSize: 12,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
   confirmModalCard: {
     width: "100%",
@@ -2431,7 +2431,7 @@ const styles = StyleSheet.create({
   confirmExitText: {
     fontFamily: "Nunito-Black",
     fontSize: 12.5,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
   confirmDismissBtn: {
     width: "100%",
@@ -2444,6 +2444,6 @@ const styles = StyleSheet.create({
   confirmDismissText: {
     fontFamily: "Nunito-Black",
     fontSize: 12.5,
-    color: "#0B0C10",
+    color: "#0A0B0F",
   },
 });

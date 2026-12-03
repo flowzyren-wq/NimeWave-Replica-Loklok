@@ -56,20 +56,20 @@ export const lightColors = {
   text: "#09090B",
   muted: "#52525B",
   dim: "#71717A",
-  accent: "#6C5CE7",
+  accent: "#F61E4D",
   card: "#FFFFFF",
   cardBorder: "#E4E4E7",
 };
 
 export const darkColors = {
-  background: "#0B0C10",
-  surface: "#151822",
-  raised: "#1B1F2B",
+  background: "#0A0B0F",
+  surface: "#131620",
+  raised: "#1B1F2D",
   line: "rgba(255, 255, 255, 0.08)",
   text: "#F5F7FA",
   muted: "#A3AAB8",
   dim: "#6B7280",
-  accent: "#6C5CE7",
-  card: "#151822",
+  accent: "#F61E4D",
+  card: "#131620",
   cardBorder: "rgba(255, 255, 255, 0.08)",
 };
