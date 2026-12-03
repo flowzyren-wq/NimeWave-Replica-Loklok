@@ -1,0 +1,69 @@
+import type { ExpoConfig } from "expo/config";
+
+const env = {
+  appName: "NimeWave Loklok",
+  appSlug: "nimewave-loklok",
+  scheme: "nimewave-loklok",
+  iosBundleId: "tech.nimewave.app",
+  androidPackage: "com.nimewave.app",
+  easProjectId: "e96fc02e-d968-4f13-a688-0d553d855df7",
+};
+
+const config: ExpoConfig = {
+  name: env.appName,
+  slug: env.appSlug,
+  version: "0.0.6",
+  orientation: "default",
+  icon: "./assets/images/logo-app.png",
+  scheme: env.scheme,
+  userInterfaceStyle: "dark",
+  // SDK 54 is the final Expo release that supports the proven legacy RN
+  // architecture. Use it for the compatibility build after the new-architecture
+  // APK terminated immediately on a Snapdragon 680 device.
+  newArchEnabled: false,
+  ios: {
+    supportsTablet: true,
+    bundleIdentifier: env.iosBundleId,
+    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+  },
+  android: {
+    versionCode: 6,
+    adaptiveIcon: { backgroundColor: "#6C5CE7", foregroundImage: "./assets/images/android-icon-foreground.png", monochromeImage: "./assets/images/android-icon-monochrome.png" },
+    edgeToEdgeEnabled: true,
+    softwareKeyboardLayoutMode: "resize",
+    predictiveBackGestureEnabled: false,
+    package: env.androidPackage,
+    permissions: ["POST_NOTIFICATIONS", "REQUEST_INSTALL_PACKAGES", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"],
+    intentFilters: [
+      { action: "VIEW", autoVerify: true, data: [{ scheme: env.scheme, host: "auth" }], category: ["BROWSABLE", "DEFAULT"] },
+      { action: "VIEW", data: [{ scheme: env.scheme, host: "anime", pathPattern: ".*" }], category: ["BROWSABLE", "DEFAULT"] },
+    ],
+  },
+  web: { bundler: "metro", output: "single", favicon: "./assets/images/logo-app.png" },
+  plugins: [
+    "expo-router",
+    "expo-asset",
+    "expo-audio",
+    "expo-font",
+    "expo-web-browser",
+    ["react-native-video", { enableAndroidPictureInPicture: true }],
+    ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
+    ["expo-secure-store", { configureAndroidBackup: false }],
+    ["expo-notifications", { icon: "./assets/images/logo-app.png", color: "#6C5CE7" }],
+    ["expo-splash-screen", { image: "./assets/images/logo-app.png", imageWidth: 200, resizeMode: "contain", backgroundColor: "#0B0C10", dark: { backgroundColor: "#0B0C10" } }],
+    ["expo-build-properties", {
+      android: {
+        buildArchs: ["armeabi-v7a", "arm64-v8a", "x86_64"],
+        minSdkVersion: 28,
+        usesCleartextTraffic: true,
+      }
+    }],
+    "@react-native-google-signin/google-signin",
+  ],
+  // Keep file-route typing, but remove optional compiler/runtime experiments
+  // from the compatibility build's startup path.
+  experiments: { typedRoutes: true },
+  extra: { eas: { projectId: env.easProjectId } },
+};
+
+export default config;
